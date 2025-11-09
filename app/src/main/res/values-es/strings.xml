@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SayWhat?</string>
+    <string name="button_singleplayer">Un jugador</string>
+    <string name="button_multiplayer">Multijugador</string>
+    <string name="button_options">Opciones</string>
+</resources>
