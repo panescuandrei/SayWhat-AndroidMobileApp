@@ -6,4 +6,8 @@
     <string name="button_singleplayer">Singur</string>
     <string name="music">Volumul Muzicii</string>
     <string name="sound">Volumul Sunetelor</string>
+
+    <string name="wrong_button_text">❌ Butonul Greșit!</string>
+    <string name="next_round">Următoarea rundă!</string>
+    <string name="you_won_text">🎉 Ai câștigat!</string>
 </resources>

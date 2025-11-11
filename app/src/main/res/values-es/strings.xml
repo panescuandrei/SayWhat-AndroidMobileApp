@@ -6,4 +6,9 @@
     <string name="button_options">Opciones</string>
     <string name="music">Volumen de música</string>
     <string name="sound">Volumen de sonidos</string>
+
+
+    <string name="you_won_text">🎉 ¡Has ganado!</string>
+    <string name="next_round">¡Siguiente ronda!</string>
+    <string name="wrong_button_text">❌ Botón Incorrecto!</string>
 </resources>
