@@ -4,4 +4,6 @@
     <string name="button_singleplayer">Un jugador</string>
     <string name="button_multiplayer">Multijugador</string>
     <string name="button_options">Opciones</string>
+    <string name="music">Volumen de música</string>
+    <string name="sound">Volumen de sonidos</string>
 </resources>

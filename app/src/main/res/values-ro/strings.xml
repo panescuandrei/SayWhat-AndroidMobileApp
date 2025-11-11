@@ -4,4 +4,6 @@
     <string name="button_multiplayer">Împreună</string>
     <string name="button_options">Opțiuni</string>
     <string name="button_singleplayer">Singur</string>
+    <string name="music">Volumul Muzicii</string>
+    <string name="sound">Volumul Sunetelor</string>
 </resources>
