@@ -1,7 +1,12 @@
 package es.udc.psi.saywhat;
 
+import android.media.AudioAttributes;
+import android.media.SoundPool;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
+import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -10,15 +15,36 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
+
 import es.udc.psi.saywhat.databinding.ActivitySecondBinding;
 
 public class SecondActivity extends AppCompatActivity {
 
     private ActivitySecondBinding binding;
 
+    private ArrayList<Integer> sequence = new ArrayList<>();
+    private Random random = new Random();
     private int currentRound = 0;
     private int currentStep = 0;
+    private boolean isPlayerTurn = false;
+
     private int numberOfRounds;
+    private final Handler gameHandler = new Handler(Looper.getMainLooper());
+    private Map<Integer, Button> gameButtons; //access buttons by their number
+
+    private SoundPool soundPool;
+    private int sound1, sound2, sound3, sound4, soundfail;
+
+    private static final long FLASH_DURATION = 400; // how much the buttons lights up
+    private static final long GAP_BETWEEN_FLASHES = 600; // pause between buttons lighting up
+    private static final long STATUS_TEXT_DURATION = 1500; // pause between whole
+    private final Runnable hideStatusRunnable =
+            () -> binding.textGameStatus.setVisibility(View.GONE);
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,18 +58,51 @@ public class SecondActivity extends AppCompatActivity {
             return insets;
         });
 
-        //Right now this is static for testing, and making sure the click registration works properly
+        initializeButtonMap();
 
-        numberOfRounds = 4;
+        setupSoundPool();
 
-        int[][] sequence = {
-                {1},
-                {1, 3},
-                {1, 3, 4},
-                {1, 3, 4, 2}
-        };
+        setupClickListeners();
 
+        gameHandler.postDelayed(this::startGame, 500);
+
+    }
+
+    private void initializeButtonMap() {
+
+        gameButtons = new HashMap<>();
+        gameButtons.put(1, binding.button1);
+        gameButtons.put(2, binding.button2);
+        gameButtons.put(3, binding.button3);
+        gameButtons.put(4, binding.button4);
+
+    }
+
+    private void setupSoundPool() {
+        AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+
+        soundPool = new SoundPool.Builder()
+                .setMaxStreams(5) // max 5 sounds at once
+                .setAudioAttributes(audioAttributes)
+                .build();
+
+        sound1 = soundPool.load(this, R.raw.b1, 1); // i
+        sound2 = soundPool.load(this, R.raw.b2, 1); // cant remember
+        sound3 = soundPool.load(this, R.raw.b3, 1); // the
+        sound4 = soundPool.load(this, R.raw.b4, 1); // colors
+        soundfail = soundPool.load(this, R.raw.duck, 1); //fail sound, temporarily the duck noise cuz none of us found one fitting
+    }
+
+    private void setupClickListeners() {
         View.OnClickListener buttonClickListener = v -> {
+
+            //if not the players turn, do nothing
+            if (!isPlayerTurn) return;
+
+
             int buttonPressed = 0;
 
             if (v == binding.button1) buttonPressed = 1;
@@ -51,28 +110,13 @@ public class SecondActivity extends AppCompatActivity {
             else if (v == binding.button3) buttonPressed = 3;
             else if (v == binding.button4) buttonPressed = 4;
 
-            if (buttonPressed == sequence[currentRound][currentStep]) {
-                currentStep++;
+            if (buttonPressed > 0) {
+                flashButtonAndPlaySound(buttonPressed);
+                handlePlayerInput(buttonPressed);
 
-                if (currentStep == sequence[currentRound].length) {
-                    currentRound++;
-                    currentStep = 0;
-
-                    if (currentRound == numberOfRounds) {
-                        Toast.makeText(this, getText(R.string.you_won_text), Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(this, getText(R.string.next_round), Toast.LENGTH_SHORT).show();
-                        // TODO: Here we need to do the new sequence (need to make this algorithm)
-                    }
-                }
-            } else {
-                Toast.makeText(this, getText(R.string.wrong_button_text), Toast.LENGTH_SHORT).show();
-                currentRound = 0;
-                currentStep = 0;
-                // TODO: Here we can restart game animation
             }
-        };
 
+        };
 
         binding.button1.setOnClickListener(buttonClickListener);
         binding.button2.setOnClickListener(buttonClickListener);
@@ -80,4 +124,151 @@ public class SecondActivity extends AppCompatActivity {
         binding.button4.setOnClickListener(buttonClickListener);
 
     }
+
+    private void startGame() {
+
+        sequence.clear();
+        currentRound = 0;
+        //Toast.makeText(this, getText(R.string.get_ready), Toast.LENGTH_SHORT).show();
+        showTemporaryGameStatus(R.string.get_ready);
+        gameHandler.postDelayed(this::nextRound, 1500); // a lil bit of delay
+    }
+
+    private void nextRound() {
+
+        isPlayerTurn = false;
+        setButtonsEnabled(false); //disable buttons while computer playing the sequence
+        currentStep = 0;
+        currentRound++;
+
+
+        sequence.add(random.nextInt(4) + 1); //add a number between 1 and 4 to the sequence
+
+       // Toast.makeText(this, "Round " + currentRound, Toast.LENGTH_SHORT).show();
+        showPermanentGameStatus(getString(R.string.round1) + currentRound);
+
+        // start playing the sequence, beginning from the first item (index 0)
+        gameHandler.postDelayed(() -> playSequenceStep(0), 1000);
+    }
+
+    //plays a single step in the sequence. method calls itself with postdelay to create a loop
+    private void playSequenceStep(int index) {
+
+        if(index >= sequence.size()) {
+            //finished the sequence
+            startPlayerTurn();
+            return;
+        }
+
+        int buttonId = sequence.get(index);
+        flashButtonAndPlaySound(buttonId);
+
+        //next step in the sequence
+        gameHandler.postDelayed(() -> playSequenceStep(index + 1), GAP_BETWEEN_FLASHES);
+
+    }
+
+
+    private void startPlayerTurn() {
+        isPlayerTurn = true;
+        setButtonsEnabled(true); // now we enable the buttons, cuz its the players turn
+       // Toast.makeText(this, getText(R.string.your_turn), Toast.LENGTH_SHORT).show();
+        showPermanentGameStatus(R.string.your_turn);
+    }
+
+    //checks players button press against the sequence
+    private void handlePlayerInput(int buttonPressed) {
+
+        if(buttonPressed == sequence.get(currentStep)) {
+            //correct button
+            currentStep++;
+
+            if (currentStep == sequence.size()) {
+                //completed the whole sequence
+                //Toast.makeText(this, getText(R.string.correct_sequence), Toast.LENGTH_SHORT).show();
+                showTemporaryGameStatus(R.string.correct_sequence);
+                //start next round
+                gameHandler.postDelayed(this::nextRound, 1000);
+            }
+            // if not at the end, we wait for the next button press
+        }
+        else {
+            //wrong button
+            soundPool.play(soundfail, 1, 1, 0, 0, 1);
+            //Toast.makeText(this, getText(R.string.noob), Toast.LENGTH_LONG).show();
+            showTemporaryGameStatus(R.string.noob);
+            // restart the game after a delay
+            gameHandler.postDelayed(this::startGame, 2000);
+        }
+    }
+
+    //method to light up the button and play its corresponding sound
+
+    private void flashButtonAndPlaySound(int buttonId) {
+
+        Button button = gameButtons.get(buttonId);
+        if (button == null) return;
+
+        int soundId = 0;
+
+        switch (buttonId) {
+            case 1: soundId = sound1; break;
+            case 2: soundId = sound2; break;
+            case 3: soundId = sound3; break;
+            case 4: soundId = sound4; break;
+        }
+
+        //play sound
+        soundPool.play(soundId, 1, 1, 0, 0, 1);
+
+        //button light up
+        button.setPressed(true);
+        gameHandler.postDelayed(() -> button.setPressed(false), FLASH_DURATION);
+
+        //alternative
+        //button.setAlpha(0.5f);
+        //gameHandler.postDelayed(() -> button.setAlpha(1.0f), FLASH_DURATION)
+
+    }
+
+    private void setButtonsEnabled(boolean enabled) {
+        for (Button button : gameButtons.values()) {
+            button.setEnabled(enabled);
+        }
+    }
+
+    private void showPermanentGameStatus(String text) {
+        gameHandler.removeCallbacks(hideStatusRunnable);
+        binding.textGameStatus.setText(text);
+        binding.textGameStatus.setVisibility(View.VISIBLE);
+    }
+
+    private void showPermanentGameStatus(int stringId) {
+        showPermanentGameStatus(getString(stringId));
+    }
+
+    private void showTemporaryGameStatus(String text) {
+        gameHandler.removeCallbacks(hideStatusRunnable);
+        binding.textGameStatus.setText(text);
+        binding.textGameStatus.setVisibility(View.VISIBLE);
+        gameHandler.postDelayed(hideStatusRunnable, STATUS_TEXT_DURATION);
+    }
+
+    private void showTemporaryGameStatus(int stringId) {
+        showTemporaryGameStatus(getString(stringId));
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+
+        if (soundPool != null) {
+            soundPool.release();
+            soundPool = null;
+        }
+
+        gameHandler.removeCallbacksAndMessages(null);
+        gameHandler.removeCallbacksAndMessages(null);
+    }
+
 }

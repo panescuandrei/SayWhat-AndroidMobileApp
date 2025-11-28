@@ -14,4 +14,10 @@
     <string name="button2" translatable="false">⬤⬤</string>
     <string name="button3" translatable="false">⬤\n⬤⬤</string>
     <string name="button4" translatable="false">⬤⬤\n⬤⬤</string>
+    <string name="get_ready">Get Ready!</string>
+    <string name="your_turn">Your Turn!</string>
+    <string name="correct_sequence">Correct!</string>
+    <string name="noob">Wrong! Game Over</string>
+    <string name="round">Round 5</string>
+    <string name="round1">"Round "</string>
 </resources>
