@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "20606094524",
+    "project_id": "say-what-522e3",
+    "storage_bucket": "say-what-522e3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:20606094524:android:97b71a64081657526b54b9",
+        "android_client_info": {
+          "package_name": "es.udc.psi.saywhat"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBodEX_wX8oeNzIyfXafNES_RvfMN1y8wE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
