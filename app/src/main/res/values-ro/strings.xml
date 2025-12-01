@@ -6,6 +6,16 @@
     <string name="button_singleplayer">Singur</string>
     <string name="music">Volumul Muzicii</string>
     <string name="sound">Volumul Sunetelor</string>
+    <string name="player_input">Introduceți numele dvs</string>
+    <string name="player_input_title">Alege o poreclă</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Anula</string>
+    <string name="name_required">Nume Necesar</string>
+
+
+
+
+
 
     <string name="wrong_button_text">❌ Butonul Greșit!</string>
     <string name="next_round">Următoarea rundă!</string>

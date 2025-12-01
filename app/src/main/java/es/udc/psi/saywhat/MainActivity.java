@@ -9,14 +9,20 @@ import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.*;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 import java.util.*;
 
@@ -30,6 +36,7 @@ public class MainActivity extends AppCompatActivity {
     //for sounds
     private MediaPlayer clickPlayer;
     private SharedPreferences sharedPrefs;
+
 
     @Override
     protected void onResume() {
@@ -174,9 +181,14 @@ public class MainActivity extends AppCompatActivity {
             if (clickPlayer != null) {
                 clickPlayer.start();
             }
+            FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
 
-            Intent intent = new Intent(MainActivity.this, ThirdActivity.class);
-            startActivity(intent);
+            if(currentUser == null){
+                showGuestNamePopUp();
+            } else {
+                String name = currentUser.getDisplayName();
+                goToMultiplayer(name);
+            }
         });
 
         binding.buttonOptions.setOnClickListener(v -> {
@@ -189,6 +201,42 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, FourthActivity.class);
             startActivity(intent);
         });
+    }
+
+    public void goToMultiplayer(String playerName){
+        Intent intent = new Intent(MainActivity.this, ThirdActivity.class);
+        intent.putExtra("player_name", playerName);
+        startActivity(intent);
+    }
+
+    private void showGuestNamePopUp(){
+        EditText input = new EditText(this);
+        input.setHint(R.string.player_input);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(getText(R.string.player_input_title).toString())
+                .setView(input)
+                .setPositiveButton(getText(R.string.ok).toString(), null)
+                .setNegativeButton(getText(R.string.cancel).toString(), (d, which) -> {
+                    d.dismiss();
+                })
+                .create();
+
+        dialog.setOnShowListener(d->{
+            Button btnOk = dialog. getButton(AlertDialog.BUTTON_POSITIVE);
+            btnOk.setOnClickListener(v -> {
+                String name = input.getText().toString().trim();
+
+                if (name.isEmpty()) {
+                    input.setError(getText(R.string.name_required).toString());
+                    return;
+                }
+
+                dialog.dismiss();
+                goToMultiplayer(name);
+            });
+        });
+        dialog.show();
     }
 
 //    private class SettingsBroadcastReceiver extends BroadcastReceiver {

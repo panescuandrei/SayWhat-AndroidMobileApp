@@ -6,6 +6,16 @@
     <string name="button_options">Opciones</string>
     <string name="music">Volumen de música</string>
     <string name="sound">Volumen de sonidos</string>
+    <string name="player_input">Introduce tu nombre</string>
+    <string name="player_input_title">Elige un Nickname</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancelar</string>
+    <string name="name_required">Nombre Requerido</string>
+
+
+
+
+
 
 
     <string name="you_won_text">🎉 ¡Has ganado!</string>

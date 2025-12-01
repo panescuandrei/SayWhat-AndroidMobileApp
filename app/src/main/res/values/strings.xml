@@ -8,6 +8,11 @@
     <string name="wrong_button_text">❌ Wrong button!</string>
     <string name="you_won_text">🎉 You Won!</string>
     <string name="next_round">Next round!</string>
+    <string name="player_input">Enter your name</string>
+    <string name="player_input_title">Choose a Nickname</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="name_required">Name required</string>
 
 
     <string name="button1" translatable="false">⬤</string>

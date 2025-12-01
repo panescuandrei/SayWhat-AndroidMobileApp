@@ -22,6 +22,7 @@ public class ThirdActivity extends AppCompatActivity {
         });
 
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        String playerName = getIntent().getStringExtra("player_name");
     }
 
     @Override
