@@ -13,7 +13,8 @@
     <string name="player_input_email">Enter your email</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
-    <string name="name_required">Name required</string>
+    <string name="name_required">Username Required</string>
+    <string name="email_required">Email Required</string>
 
 
     <string name="button1" translatable="false">⬤</string>
@@ -27,4 +28,10 @@
     <string name="round">Round 5</string>
     <string name="round1">"Round "</string>
     <string name="create_account">Create Account</string>
+    <string name="account_details_text">Account Details</string>
+    <string name="change_details_text">Change Details</string>
+    <string name="account_error">Error Loading Account</string>
+    <string name="details_saved">Details Saved</string>
+    <string name="account_saving_error">Error Saving: </string>
+
 </resources>

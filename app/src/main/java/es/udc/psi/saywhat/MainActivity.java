@@ -23,10 +23,12 @@ import androidx.core.view.*;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.*;
 
 import es.udc.psi.saywhat.databinding.ActivityMainBinding;
+import es.udc.psi.saywhat.user.User;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -181,14 +183,34 @@ public class MainActivity extends AppCompatActivity {
             if (clickPlayer != null) {
                 clickPlayer.start();
             }
-            FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
 
-            if(currentUser == null){
+            SharedPreferences prefs = getSharedPreferences(FourthActivity.PREFS_NAME, MODE_PRIVATE);
+            String localUserId = prefs.getString("local_user_id", null);
+
+            if(localUserId == null){
                 showGuestNamePopUp();
-            } else {
-                String name = currentUser.getDisplayName();
-                goToMultiplayer(name);
+                return;
             }
+
+            FirebaseFirestore db = FirebaseFirestore.getInstance();
+            db.collection("users")
+                    .document(localUserId)
+                    .get()
+                    .addOnSuccessListener( doc -> {
+                        if(doc.exists()){
+                            User user = doc.toObject(User.class);
+                            if(user != null && user.getName() != null && !user.getName().isEmpty()){
+                                goToMultiplayer(user.getName());
+                            } else {
+                                showGuestNamePopUp();
+                            }
+                        } else {
+                            showGuestNamePopUp();
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                            showGuestNamePopUp();
+                    });
         });
 
         binding.buttonOptions.setOnClickListener(v -> {

@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.SeekBar;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -12,14 +13,20 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.firestore.FirebaseFirestore;
+
 import es.udc.psi.saywhat.databinding.ActivityFourthBinding;
+import es.udc.psi.saywhat.user.User;
 
 public class FourthActivity extends AppCompatActivity {
 
     private ActivityFourthBinding binding;
     private SharedPreferences sharedPrefs;
+    private FirebaseFirestore db;
+    private String localUserId;
 
     public static final String PREFS_NAME = "GameSettings";
+    private static final String KEY_LOCAL_USER_ID = "local_user_id";
 //    public static final String KEY_MUSIC_VOLUME = "music_volume";
     public static final String KEY_SOUND_VOLUME = "sound_volume";
     public static final String ACTION_SETTINGS_CHANGED = "es.udc.psi.saywhat.SETTINGS_CHANGED";
@@ -33,6 +40,9 @@ public class FourthActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         sharedPrefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
 
+        db = FirebaseFirestore.getInstance();
+        localUserId = sharedPrefs.getString(KEY_LOCAL_USER_ID, null);
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -41,6 +51,9 @@ public class FourthActivity extends AppCompatActivity {
 
         loadSettings();
         setupListeners();
+
+        setupAccountUi();
+        setupAccountButton();
 
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
     }
@@ -97,5 +110,68 @@ public class FourthActivity extends AppCompatActivity {
     private void sendSettingsChangeBroadcast() {
         Intent intent = new Intent(ACTION_SETTINGS_CHANGED);
         sendBroadcast(intent);
+    }
+
+    private void setupAccountUi(){
+        if(localUserId == null){
+            binding.createAccountTv.setText(R.string.create_account);
+            binding.createButton.setText(R.string.create_account);
+        } else {
+            binding.createAccountTv.setText(R.string.account_details_text);
+            binding.createButton.setText(R.string.change_details_text);
+
+            db.collection("users")
+                    .document(localUserId)
+                    .get()
+                    .addOnSuccessListener(doc ->{
+                        if(doc.exists()){
+                            User user = doc.toObject(User.class);
+                            if(user!=null){
+                                binding.usernameInput.setText(user.getName());
+                                binding.emailInput.setText(user.getEmail());
+                            }
+                        }
+                    })
+                    .addOnFailureListener( e ->
+                        Toast.makeText(this, getText(R.string.account_error).toString(), Toast.LENGTH_SHORT)
+                                .show());
+        }
+    }
+
+    private void setupAccountButton(){
+        binding.createButton.setOnClickListener(v->{
+            String username = binding.usernameInput.getText().toString().trim();
+            String email = binding.emailInput.getText().toString().trim();
+
+            if(username.isEmpty()){
+                binding.usernameInput.setError(getText(R.string.name_required).toString());
+            }
+
+            if(email.isEmpty()){
+                binding.emailInput.setError(getText(R.string.email_required).toString());
+            }
+
+            if(localUserId == null){
+                localUserId = db.collection("users").document().getId();
+                sharedPrefs.edit().putString(KEY_LOCAL_USER_ID, localUserId).apply();
+            }
+
+            User user = new User(username,email,localUserId);
+
+            db.collection("users")
+                    .document(localUserId)
+                    .set(user)
+                    .addOnSuccessListener(s -> {
+                        Toast.makeText(this,getText(R.string.details_saved).toString()
+                                        ,Toast.LENGTH_SHORT).show();
+
+                        binding.createAccountTv.setText(R.string.account_details_text);
+                        binding.createButton.setText(R.string.change_details_text);
+                    })
+                    .addOnFailureListener(e->
+                            Toast.makeText(this,getText(R.string.account_saving_error).toString(),
+                                    Toast.LENGTH_SHORT).show());
+
+        });
     }
 }

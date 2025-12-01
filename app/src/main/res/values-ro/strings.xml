@@ -11,13 +11,14 @@
     <string name="ok">OK</string>
     <string name="cancel">Anula</string>
     <string name="name_required">Nume Necesar</string>
+    <string name="email_required">Email Necesar</string>
     <string name="player_input_email">Alege un email</string>
     <string name="create_account">Creeaza Cont</string>
-
-
-
-
-
+    <string name="account_details_text">Detalii Cont</string>
+    <string name="change_details_text">Schimbați Detaliile</string>
+    <string name="account_error">Eroare la Incărcarea Contului</string>
+    <string name="details_saved">Detalii Salvate</string>
+    <string name="account_saving_error">Eroare la Salvare: </string>
 
 
     <string name="wrong_button_text">❌ Butonul Greșit!</string>

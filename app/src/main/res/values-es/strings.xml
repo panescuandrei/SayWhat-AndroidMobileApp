@@ -11,8 +11,14 @@
     <string name="ok">OK</string>
     <string name="cancel">Cancelar</string>
     <string name="name_required">Nombre Requerido</string>
+    <string name="email_required">Email Requerido</string>
     <string name="player_input_email">Introduce tu email</string>
     <string name="create_account">Crear Cuenta</string>
+    <string name="account_details_text">Detalles de la Cuenta</string>
+    <string name="change_details_text">Cambiar Detalles</string>
+    <string name="account_error">Error al Cargar la Cuenta</string>
+    <string name="details_saved">Detalles Guardados</string>
+    <string name="account_saving_error">Error Guardando: </string>
 
 
 
