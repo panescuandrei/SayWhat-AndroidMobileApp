@@ -10,4 +10,5 @@
     <color name="yellow_pressed">#ffd118</color>
     <color name="purple">#f68ef9</color>
     <color name="purple_pressed">#ca87f6</color>
+    <color name="light_gray">#D3D3D3</color>
 </resources>

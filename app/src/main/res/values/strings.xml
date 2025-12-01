@@ -10,6 +10,7 @@
     <string name="next_round">Next round!</string>
     <string name="player_input">Enter your name</string>
     <string name="player_input_title">Choose a Nickname</string>
+    <string name="player_input_email">Enter your email</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="name_required">Name required</string>
@@ -25,4 +26,5 @@
     <string name="noob">Wrong! Game Over</string>
     <string name="round">Round 5</string>
     <string name="round1">"Round "</string>
+    <string name="create_account">Create Account</string>
 </resources>

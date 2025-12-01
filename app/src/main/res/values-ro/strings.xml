@@ -11,6 +11,9 @@
     <string name="ok">OK</string>
     <string name="cancel">Anula</string>
     <string name="name_required">Nume Necesar</string>
+    <string name="player_input_email">Alege un email</string>
+    <string name="create_account">Creeaza Cont</string>
+
 
 
 
