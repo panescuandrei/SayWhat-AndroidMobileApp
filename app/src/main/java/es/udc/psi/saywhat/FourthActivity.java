@@ -41,6 +41,14 @@ public class FourthActivity extends AppCompatActivity {
 
         loadSettings();
         setupListeners();
+
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 
     private void loadSettings() {

@@ -1,5 +1,7 @@
 package es.udc.psi.saywhat;
 
+import static android.app.PendingIntent.getActivity;
+
 import android.media.AudioAttributes;
 import android.media.SoundPool;
 import android.os.Bundle;
@@ -66,6 +68,14 @@ public class SecondActivity extends AppCompatActivity {
 
         gameHandler.postDelayed(this::startGame, 500);
 
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 
     private void initializeButtonMap() {
