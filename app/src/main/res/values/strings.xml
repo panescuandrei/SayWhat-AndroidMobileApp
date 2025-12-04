@@ -27,11 +27,20 @@
     <string name="noob">Wrong! Game Over</string>
     <string name="round">Round 5</string>
     <string name="round1">"Round "</string>
+
     <string name="create_account">Create Account</string>
     <string name="account_details_text">Account Details</string>
     <string name="change_details_text">Change Details</string>
     <string name="account_error">Error Loading Account</string>
     <string name="details_saved">Details Saved</string>
     <string name="account_saving_error">Error Saving: </string>
+    <string name="multiplayer_access_title">Multiplayer Setup</string>
+    <string name="multiplayer_access_message">You need a profile to play, or you can play as a guest.</string>
+    <string name="play_as_guest">Play as Guest</string>
+
+    <string name="create_match">Create Match</string>
+    <string name="join_match">Join Match</string>
+    <string name="welcome_guest">Welcome, Guest_1234</string>
+    <string name="welcome_player_placeholder">Welcome, %1$s</string>
 
 </resources>

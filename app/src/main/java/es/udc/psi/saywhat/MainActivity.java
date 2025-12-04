@@ -184,8 +184,7 @@ public class MainActivity extends AppCompatActivity {
                 clickPlayer.start();
             }
 
-            SharedPreferences prefs = getSharedPreferences(FourthActivity.PREFS_NAME, MODE_PRIVATE);
-            String localUserId = prefs.getString("local_user_id", null);
+            String localUserId = sharedPrefs.getString("local_user_id", null);
 
             if(localUserId == null){
                 showGuestNamePopUp();
@@ -232,32 +231,27 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showGuestNamePopUp(){
-        EditText input = new EditText(this);
-        input.setHint(R.string.player_input);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(R.string.multiplayer_access_title);
+        builder.setMessage(R.string.multiplayer_access_message);
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(getText(R.string.player_input_title).toString())
-                .setView(input)
-                .setPositiveButton(getText(R.string.ok).toString(), null)
-                .setNegativeButton(getText(R.string.cancel).toString(), (d, which) -> {
-                    d.dismiss();
-                })
-                .create();
-
-        dialog.setOnShowListener(d->{
-            Button btnOk = dialog. getButton(AlertDialog.BUTTON_POSITIVE);
-            btnOk.setOnClickListener(v -> {
-                String name = input.getText().toString().trim();
-
-                if (name.isEmpty()) {
-                    input.setError(getText(R.string.name_required).toString());
-                    return;
-                }
-
-                dialog.dismiss();
-                goToMultiplayer(name);
-            });
+        //Create Account
+        builder.setPositiveButton(R.string.create_account, (dialog, which) -> {
+            Intent intent = new Intent(MainActivity.this, FourthActivity.class);
+            startActivity(intent);
         });
+
+        //Guest
+        builder.setNegativeButton(R.string.play_as_guest, (dialog, which) -> {
+            int randomNum = new Random().nextInt(9999);
+            String guestName = "Guest_" + randomNum;
+            goToMultiplayer(guestName);
+        });
+
+        //Cancel
+        builder.setNeutralButton(R.string.cancel, (dialog, which) -> dialog.dismiss());
+
+        AlertDialog dialog = builder.create();
         dialog.show();
     }
 

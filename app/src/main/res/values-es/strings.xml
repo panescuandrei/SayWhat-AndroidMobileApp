@@ -19,6 +19,20 @@
     <string name="account_error">Error al Cargar la Cuenta</string>
     <string name="details_saved">Detalles Guardados</string>
     <string name="account_saving_error">Error Guardando: </string>
+    <string name="get_ready">¡Prepararse!</string>
+    <string name="your_turn">¡Tu turno!</string>
+    <string name="correct_sequence">Correcto!</string>
+    <string name="noob">¡Incorrecto! Juego terminado</string>
+    <string name="round">Ronda 5</string>
+    <string name="round1">"Ronda "</string>
+    <string name="multiplayer_access_title">Configuración Multijugador</string>
+    <string name="multiplayer_access_message">Necesitas un perfil para jugar, o puedes jugar como invitado.</string>
+    <string name="play_as_guest">Jugar como Invitado</string>
+
+    <string name="create_match">Crear Partida</string>
+    <string name="join_match">Unirse a la Partida</string>
+    <string name="welcome_guest">Bienvenido, Guest_1234</string>
+    <string name="welcome_player_placeholder">Bienvenido, %1$s</string>
 
 
 

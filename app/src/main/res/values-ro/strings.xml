@@ -19,6 +19,20 @@
     <string name="account_error">Eroare la Incărcarea Contului</string>
     <string name="details_saved">Detalii Salvate</string>
     <string name="account_saving_error">Eroare la Salvare: </string>
+    <string name="get_ready">Pregatește-te!</string>
+    <string name="your_turn">Rândul tău!</string>
+    <string name="correct_sequence">Corect!</string>
+    <string name="noob">Greșit! Joc Terminat</string>
+    <string name="round">Runda 5</string>
+    <string name="round1">"Runda "</string>
+    <string name="multiplayer_access_title">Configurare Multiplayer</string>
+    <string name="multiplayer_access_message">Ai nevoie de un profil ca să te joci, sau te poți juca ca un Guest.</string>
+    <string name="play_as_guest">Joaca ca Guest</string>
+
+    <string name="create_match">Creează Meci</string>
+    <string name="join_match">Intră într-un meci</string>
+    <string name="welcome_guest">Bun venit, Guest_1234</string>
+    <string name="welcome_player_placeholder">Bun venit, %1$s</string>
 
 
     <string name="wrong_button_text">❌ Butonul Greșit!</string>
