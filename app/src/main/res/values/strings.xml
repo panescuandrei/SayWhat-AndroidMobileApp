@@ -42,5 +42,13 @@
     <string name="join_match">Join Match</string>
     <string name="welcome_guest">Welcome, Guest_1234</string>
     <string name="welcome_player_placeholder">Welcome, %1$s</string>
+    <string name="score">Score: 0</string>
+    <string name="game_over">GAME OVER</string>
+    <string name="score_gameover">Score: 15</string>
+    <string name="retry_description">Retry</string>
+    <string name="exit_to_main_menu">Exit to Main Menu</string>
+    <string name="score_activity">"Score: "</string>
+    <string name="personal_best">Personal Best: 50</string>
+    <string name="personal_best_activity">Personal Best: </string>
 
 </resources>

@@ -8,6 +8,8 @@
     <color name="red_pressed">#ed292d</color>
     <color name="yellow">#ffdd68</color>
     <color name="yellow_pressed">#ffd118</color>
+    <color name="orange">#2F3966</color>
+    <color name="orange_pressed">#1A223A</color>
     <color name="purple">#f68ef9</color>
     <color name="purple_pressed">#ca87f6</color>
     <color name="light_gray">#D3D3D3</color>

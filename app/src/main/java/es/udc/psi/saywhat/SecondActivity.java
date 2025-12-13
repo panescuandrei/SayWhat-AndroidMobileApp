@@ -2,6 +2,8 @@ package es.udc.psi.saywhat;
 
 import static android.app.PendingIntent.getActivity;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.media.SoundPool;
 import android.os.Bundle;
@@ -29,6 +31,7 @@ public class SecondActivity extends AppCompatActivity {
     private ActivitySecondBinding binding;
 
     private ArrayList<Integer> sequence = new ArrayList<>();
+    private static final String KEY_HIGH_SCORE = "high_score_singleplayer";
     private Random random = new Random();
     private int currentRound = 0;
     private int currentStep = 0;
@@ -40,6 +43,7 @@ public class SecondActivity extends AppCompatActivity {
 
     private SoundPool soundPool;
     private int sound1, sound2, sound3, sound4, soundfail;
+    private int score = 0;
 
     private static final long FLASH_DURATION = 400; // how much the buttons lights up
     private static final long GAP_BETWEEN_FLASHES = 600; // pause between buttons lighting up
@@ -70,6 +74,18 @@ public class SecondActivity extends AppCompatActivity {
 
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
+        binding.btnRetry.setOnClickListener(v -> {
+
+            //hide game over screen
+            binding.layoutGameOver.setVisibility(View.GONE);
+
+            //restart game
+            startGame();
+        });
+
+        binding.btnExit.setOnClickListener(v -> {
+            finish(); //exit to main menu
+        });
     }
 
     @Override
@@ -139,6 +155,9 @@ public class SecondActivity extends AppCompatActivity {
 
         sequence.clear();
         currentRound = 0;
+        score = 0; //reset score
+        binding.tvScore.setText(getString(R.string.score_activity) + score);
+        binding.layoutGameOver.setVisibility(View.GONE);
         //Toast.makeText(this, getText(R.string.get_ready), Toast.LENGTH_SHORT).show();
         showTemporaryGameStatus(R.string.get_ready);
         gameHandler.postDelayed(this::nextRound, 1500); // a lil bit of delay
@@ -195,6 +214,9 @@ public class SecondActivity extends AppCompatActivity {
 
             if (currentStep == sequence.size()) {
                 //completed the whole sequence
+
+                score += 1;
+                binding.tvScore.setText(getString(R.string.score_activity) + score);
                 //Toast.makeText(this, getText(R.string.correct_sequence), Toast.LENGTH_SHORT).show();
                 showTemporaryGameStatus(R.string.correct_sequence);
                 //start next round
@@ -204,12 +226,34 @@ public class SecondActivity extends AppCompatActivity {
         }
         else {
             //wrong button
-            soundPool.play(soundfail, 1, 1, 0, 0, 1);
+            if (soundPool != null) {
+                soundPool.play(soundfail, 1, 1, 0, 0, 1);
+            }
             //Toast.makeText(this, getText(R.string.noob), Toast.LENGTH_LONG).show();
-            showTemporaryGameStatus(R.string.noob);
+            //showTemporaryGameStatus(R.string.noob);
             // restart the game after a delay
-            gameHandler.postDelayed(this::startGame, 2000);
+           // gameHandler.postDelayed(this::startGame, 2000);
+
+            showGameOver();
         }
+    }
+
+    private void showGameOver() {
+        //disable the buttons so they cant be pressed behind the popup
+        setButtonsEnabled(false);
+
+        SharedPreferences prefs = getSharedPreferences(FourthActivity.PREFS_NAME, Context.MODE_PRIVATE);
+
+        int currentHighScore = prefs.getInt(KEY_HIGH_SCORE, 0);
+
+        if(score > currentHighScore) {
+            currentHighScore = score;
+            prefs.edit().putInt(KEY_HIGH_SCORE, currentHighScore).apply();
+        }
+
+        binding.tvFinalScore.setText(getString(R.string.score_activity) + score);
+        binding.tvHighScore.setText(getString(R.string.personal_best_activity) + " " + currentHighScore);
+        binding.layoutGameOver.setVisibility(View.VISIBLE);
     }
 
     //method to light up the button and play its corresponding sound
