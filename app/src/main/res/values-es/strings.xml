@@ -31,8 +31,8 @@
 
     <string name="create_match">Crear Partida</string>
     <string name="join_match">Unirse a la Partida</string>
-    <string name="welcome_guest">Bienvenido, Guest_1234</string>
-    <string name="welcome_player_placeholder">Bienvenido, %1$s</string>
+    <string name="welcome_guest">Bienvenido, Guest_1234!</string>
+    <string name="welcome_player_placeholder">Bienvenido, %1$s!</string>
 
 
 

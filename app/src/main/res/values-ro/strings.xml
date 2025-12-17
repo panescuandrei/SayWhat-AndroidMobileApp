@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SayWhat</string>
+    <string name="app_name">SayWhat?</string>
     <string name="button_multiplayer">Împreună</string>
     <string name="button_options">Opțiuni</string>
     <string name="button_singleplayer">Singur</string>
@@ -31,11 +31,22 @@
 
     <string name="create_match">Creează Meci</string>
     <string name="join_match">Intră într-un meci</string>
-    <string name="welcome_guest">Bun venit, Guest_1234</string>
-    <string name="welcome_player_placeholder">Bun venit, %1$s</string>
+    <string name="welcome_guest">Bun venit, Guest_1234!</string>
+    <string name="welcome_player_placeholder">Bun venit, %1$s!</string>
 
 
     <string name="wrong_button_text">❌ Butonul Greșit!</string>
     <string name="next_round">Următoarea rundă!</string>
     <string name="you_won_text">🎉 Ai câștigat!</string>
+    <string name="score">Scor: 0</string>
+    <string name="game_over">JOC TERMINAT!</string>
+    <string name="score_gameover">Scor: 15</string>
+    <string name="retry_description">Mai încearcă</string>
+    <string name="exit_to_main_menu">Înapoi la pagina principală</string>
+    <string name="score_activity">"Scor: "</string>
+    <string name="personal_best">Record personal: 50</string>
+    <string name="personal_best_activity">"Record personal: "</string>
+    <string name="game_code">"Codul Meciului: "</string>
+    <string name="players_joined">"Jucători intrați: "</string>
+    <string name="join">Intră</string>
 </resources>

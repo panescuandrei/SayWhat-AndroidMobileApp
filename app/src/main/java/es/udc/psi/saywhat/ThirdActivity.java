@@ -1,5 +1,8 @@
 package es.udc.psi.saywhat;
 
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -9,11 +12,20 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.Arrays;
+import java.util.Random;
+
+import com.google.firebase.firestore.FirebaseFirestore;
+
 import es.udc.psi.saywhat.databinding.ActivityThirdBinding;
+import es.udc.psi.saywhat.game.Game;
 
 public class ThirdActivity extends AppCompatActivity {
 
     private ActivityThirdBinding binding;
+    private FirebaseFirestore db;
+    private String localUserId;
+    private String playerName;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,6 +35,12 @@ public class ThirdActivity extends AppCompatActivity {
         binding = ActivityThirdBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        db = FirebaseFirestore.getInstance();
+
+        playerName = getIntent().getStringExtra("player_name");
+
+        SharedPreferences prefs = getSharedPreferences(FourthActivity.PREFS_NAME, Context.MODE_PRIVATE);
+        localUserId = prefs.getString("local_user_id", "unknown_user");
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -30,23 +48,43 @@ public class ThirdActivity extends AppCompatActivity {
             return insets;
         });
 
-        if(getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
-
-        String playerName = getIntent().getStringExtra("player_name");
-
-        if (playerName != null) {
-            binding.tvWelcomePlayer.setText(getString(R.string.welcome_player_placeholder, playerName));
-        }
-
-        binding.btnCreateMatch.setOnClickListener(v -> {
-            Toast.makeText(this, "Creating a match...", Toast.LENGTH_SHORT).show();
-        });
+        binding.btnCreateMatch.setOnClickListener(v -> createMatch());
 
         binding.btnJoinMatch.setOnClickListener(v -> {
-            Toast.makeText(this, "Searching for matches...", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(ThirdActivity.this, JoinGameActivity.class);
+            intent.putExtra("player_name", playerName);
+            startActivity(intent);
         });
+    }
+
+    private void createMatch() {
+        binding.btnCreateMatch.setEnabled(false);
+        Toast.makeText(this, "Creating...", Toast.LENGTH_SHORT).show();
+
+        // generate a random 4-digit code
+        int randomCode = new Random().nextInt(9000) + 1000;
+        String gameId = String.valueOf(randomCode);
+
+        Game newGame = new Game(
+                gameId,
+                localUserId,
+                Arrays.asList(playerName),
+                Arrays.asList(localUserId)
+        );
+
+        db.collection("games").document(gameId)
+                .set(newGame)
+                .addOnSuccessListener(aVoid -> {
+                    Intent intent = new Intent(ThirdActivity.this, LobbyActivity.class);
+                    intent.putExtra("game_id", gameId);
+                    intent.putExtra("is_host", true);
+                    startActivity(intent);
+                    binding.btnCreateMatch.setEnabled(true);
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Error creating game", Toast.LENGTH_SHORT).show();
+                    binding.btnCreateMatch.setEnabled(true);
+                });
     }
 
     @Override
