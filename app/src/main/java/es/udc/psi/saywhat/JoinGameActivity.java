@@ -69,11 +69,11 @@ public class JoinGameActivity extends AppCompatActivity {
                                     startActivity(intent);
                                     finish();
                                 })
-                                .addOnFailureListener(e -> Toast.makeText(this, "Failed to join", Toast.LENGTH_SHORT).show());
+                                .addOnFailureListener(e -> Toast.makeText(this, R.string.failed_to_join, Toast.LENGTH_SHORT).show());
                     } else {
-                        Toast.makeText(this, "Game not found", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.game_not_found, Toast.LENGTH_SHORT).show();
                     }
                 })
-                .addOnFailureListener(e -> Toast.makeText(this, "Network error", Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> Toast.makeText(this, R.string.network_error, Toast.LENGTH_SHORT).show());
     }
 }

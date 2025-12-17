@@ -233,6 +233,13 @@ public class MainActivity extends AppCompatActivity {
 
         //Guest
         builder.setNegativeButton(R.string.play_as_guest, (dialog, which) -> {
+            String newId = java.util.UUID.randomUUID().toString();
+
+            getSharedPreferences("GameSettings", MODE_PRIVATE)
+                    .edit()
+                    .putString("local_user_id", newId)
+                    .apply();
+
             int randomNum = new Random().nextInt(9999);
             String guestName = "Guest_" + randomNum;
             goToMultiplayer(guestName);

@@ -21,6 +21,10 @@
     <string name="button2" translatable="false">⬤⬤</string>
     <string name="button3" translatable="false">⬤\n⬤⬤</string>
     <string name="button4" translatable="false">⬤⬤\n⬤⬤</string>
+    <string name="button5" translatable="false">⬤⬤\n⬤⬤⬤</string>
+    <string name="button6" translatable="false">⬤⬤⬤\n⬤⬤⬤</string>
+    <string name="button7" translatable="false">⬤⬤⬤\n⬤⬤⬤⬤</string>
+    <string name="button8" translatable="false">⬤⬤⬤⬤\n⬤⬤⬤⬤</string>
     <string name="get_ready">Get Ready!</string>
     <string name="your_turn">Your Turn!</string>
     <string name="correct_sequence">Correct!</string>
@@ -40,8 +44,7 @@
 
     <string name="create_match">Create Match</string>
     <string name="join_match">Join Match</string>
-    <string name="welcome_guest">Welcome, Guest_1234!</string>
-    <string name="welcome_player_placeholder">Welcome, %1$s!</string>
+    <string name="welcome">Welcome,  </string>
     <string name="score">Score: 0</string>
     <string name="game_over">GAME OVER!</string>
     <string name="score_gameover">Score: 15</string>
@@ -55,5 +58,25 @@
     <string name="start" translatable="false">START</string>
     <string name="join">Join</string>
     <string name="enter_game_code">Enter game code:</string>
+
+    <string name="player_no">"Players remaining: 3 "</string>
+    <string name="player_turn">Player 2</string>
+    <string name="game_players_count">Players: %d</string>
+    <string name="game_player_watch">Player %d\nWatch!</string>
+    <string name="game_player_playing">Player %d playing...</string>
+    <string name="game_new_button_unlocked">A new button was added!</string>
+    <string name="game_player_eliminated">Player %d\nELIMINATED!</string>
+    <string name="game_player_wins">Player %d\nWINS!</string>
+    <string name="not_your_turn">Not your turn!</string>
+    <string name="eliminated">ELIMINATED</string>
+    <string name="failed_to_join">Failed to join</string>
+    <string name="game_not_found">Game not found</string>
+    <string name="network_error">Network error</string>
+    <string name="creating">Creating...</string>
+    <string name="error_creating_game">Error creating game</string>
+    <string name="waiting_for_host">Waiting for Host...</string>
+    <string name="error_loading_game">Error loading game</string>
+    <string name="game_already_in_progress">Game already in progress!</string>
+    <string name="starting">Starting...</string>
 
 </resources>

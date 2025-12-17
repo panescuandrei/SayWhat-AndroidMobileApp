@@ -38,6 +38,7 @@
     <string name="wrong_button_text">❌ Butonul Greșit!</string>
     <string name="next_round">Următoarea rundă!</string>
     <string name="you_won_text">🎉 Ai câștigat!</string>
+    <string name="welcome">"Bine ai venit, "</string>
     <string name="score">Scor: 0</string>
     <string name="game_over">JOC TERMINAT!</string>
     <string name="score_gameover">Scor: 15</string>
@@ -49,4 +50,24 @@
     <string name="game_code">"Codul Meciului: "</string>
     <string name="players_joined">"Jucători intrați: "</string>
     <string name="join">Intră</string>
+    <string name="enter_game_code">"Introduceți codul: "</string>
+    <string name="player_no">Jucători rămași: 3</string>
+    <string name="player_turn">Jucătorul 2</string>
+    <string name="game_players_count">Jucători: %d</string>
+    <string name="game_player_watch">Jucător %d\\nAtenție!</string>
+    <string name="game_player_playing">Jucătorul %d joacă...</string>
+    <string name="game_new_button_unlocked">S-a adăugat un nou buton!</string>
+    <string name="game_player_eliminated">Jucătorul %d\\nELIMINAT!</string>
+    <string name="game_player_wins">Jucătorul %d\\nA CÂȘTIGAT!</string>
+    <string name="not_your_turn">Nu e rândul tău!</string>
+    <string name="eliminated">ELIMINAT</string>
+    <string name="failed_to_join">Conectarea a eșuat</string>
+    <string name="game_not_found">Jocul nu a fost găsit</string>
+    <string name="network_error">Eroare de rețea</string>
+    <string name="creating">Se creează...</string>
+    <string name="error_creating_game">Eroare la creare</string>
+    <string name="waiting_for_host">Se așteaptă gazda...</string>
+    <string name="error_loading_game">Eroare la încărcarea jocului</string>
+    <string name="game_already_in_progress">Jocul deja a început!</string>
+    <string name="starting">Se începe...</string>
 </resources>

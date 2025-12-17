@@ -38,6 +38,9 @@ public class ThirdActivity extends AppCompatActivity {
         db = FirebaseFirestore.getInstance();
 
         playerName = getIntent().getStringExtra("player_name");
+        if (playerName != null && !playerName.isEmpty()) {
+            binding.tvWelcomePlayer.setText(getString(R.string.welcome) + playerName);
+        }
 
         SharedPreferences prefs = getSharedPreferences(FourthActivity.PREFS_NAME, Context.MODE_PRIVATE);
         localUserId = prefs.getString("local_user_id", "unknown_user");
@@ -47,6 +50,10 @@ public class ThirdActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        if(getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         binding.btnCreateMatch.setOnClickListener(v -> createMatch());
 
@@ -59,7 +66,7 @@ public class ThirdActivity extends AppCompatActivity {
 
     private void createMatch() {
         binding.btnCreateMatch.setEnabled(false);
-        Toast.makeText(this, "Creating...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.creating, Toast.LENGTH_SHORT).show();
 
         // generate a random 4-digit code
         int randomCode = new Random().nextInt(9000) + 1000;
@@ -82,7 +89,7 @@ public class ThirdActivity extends AppCompatActivity {
                     binding.btnCreateMatch.setEnabled(true);
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Error creating game", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.error_creating_game, Toast.LENGTH_SHORT).show();
                     binding.btnCreateMatch.setEnabled(true);
                 });
     }
