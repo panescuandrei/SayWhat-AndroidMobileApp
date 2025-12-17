@@ -91,6 +91,16 @@
         android:textColor="@color/black"
         android:text="@string/create_account"/>
 
+    <Button
+        android:id="@+id/btn_logout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:backgroundTint="@color/red"
+        android:layout_gravity="center"
+        android:textColor="@color/black"
+        android:text="@string/log_out" />
+
+
     <!--    <TextView-->
     <!--        android:layout_width="match_parent"-->
     <!--        android:layout_height="wrap_content"-->

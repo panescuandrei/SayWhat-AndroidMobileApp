@@ -189,7 +189,7 @@
                 android:gravity="center"
                 android:layout_marginTop="30dp">
 
-                <!-- temporary, i want another color-->
+
                 <ImageButton
                     android:id="@+id/btn_retry"
                     android:layout_width="70dp"
@@ -200,7 +200,17 @@
                     android:layout_marginEnd="20dp"
                     android:contentDescription="@string/retry_description" />
 
-                <!-- temporary, i want another color-->
+                <ImageButton
+                    android:id="@+id/btn_leaderboard"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:background="@drawable/button_darkblue_selector"
+                    android:src="@android:drawable/btn_star_big_on"
+                    app:tint="@color/white"
+                    android:layout_marginLeft="10dp"
+                    android:layout_marginRight="10dp"
+                    android:contentDescription="@string/leaderboard" />
+
                 <ImageButton
                     android:id="@+id/btn_exit"
                     android:layout_width="70dp"

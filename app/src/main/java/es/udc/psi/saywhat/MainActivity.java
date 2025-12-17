@@ -165,8 +165,11 @@ public class MainActivity extends AppCompatActivity {
                 clickPlayer.start();
             }
 
-            Intent intent = new Intent(MainActivity.this, SecondActivity.class);
-            startActivity(intent);
+            animateButton(v, () -> {
+                Intent intent = new Intent(MainActivity.this, SecondActivity.class);
+                startActivity(intent);
+            });
+
         });
 
         binding.buttonMultiplayer.setOnClickListener(v -> {
@@ -175,6 +178,10 @@ public class MainActivity extends AppCompatActivity {
             if (clickPlayer != null) {
                 clickPlayer.start();
             }
+
+            animateButton(v, () -> {
+
+
 
             String localUserId = sharedPrefs.getString("local_user_id", null);
 
@@ -200,6 +207,7 @@ public class MainActivity extends AppCompatActivity {
                         }
                     })
                     .addOnFailureListener(e -> showGuestNamePopUp());
+            });
         });
 
         binding.buttonOptions.setOnClickListener(v -> {
@@ -209,8 +217,12 @@ public class MainActivity extends AppCompatActivity {
                 clickPlayer.start();
             }
 
+            animateButton(v, () -> {
+
             Intent intent = new Intent(MainActivity.this, FourthActivity.class);
             startActivity(intent);
+
+            });
         });
     }
 
@@ -260,4 +272,25 @@ public class MainActivity extends AppCompatActivity {
 //            }
 //        }
 //    }
+
+
+    private void animateButton(android.view.View view, Runnable action) {
+
+        view.animate()
+                .scaleX(0.9f)
+                .scaleY(0.9f)
+                .setDuration(100)
+                .withEndAction(() -> {
+
+                    view.animate()
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .setInterpolator(new android.view.animation.OvershootInterpolator())
+                            .setDuration(300)
+                            .start();
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(action, 200);
+                })
+                .start();
+
+    }
 }

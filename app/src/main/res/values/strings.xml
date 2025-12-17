@@ -79,4 +79,18 @@
     <string name="game_already_in_progress">Game already in progress!</string>
     <string name="starting">Starting...</string>
 
+    <string name="leaderboard">Leaderboard</string>
+    <string name="failed_to_load_leaderboard">Failed to load leaderboard</string>
+    <string name="top_50_players">TOP 50 PLAYERS</string>
+    <string name="_1">1</string>
+    <string name="numberrank">#</string>
+    <string name="player_leaderboard">Player</string>
+    <string name="score_leaderboard">Score</string>
+    <string name="player_name_leaderboard">Player Name</string>
+    <string name="_scorevalue">100</string>
+    <string name="log_out">Log Out</string>
+    <string name="logged_out">Logged out</string>
+    <string name="welcome_back_options">"Welcome back, "</string>
+    <string name="error_checking_account">"Error checking account: "</string>
+
 </resources>

@@ -151,27 +151,78 @@ public class FourthActivity extends AppCompatActivity {
                 binding.emailInput.setError(getText(R.string.email_required).toString());
             }
 
-            if(localUserId == null){
-                localUserId = db.collection("users").document().getId();
-                sharedPrefs.edit().putString(KEY_LOCAL_USER_ID, localUserId).apply();
+            if (localUserId != null) {
+                db.collection("users")
+                        .document(localUserId)
+                        .update("name", username, "email", email)
+                        .addOnSuccessListener(s -> {
+                            Toast.makeText(this, getText(R.string.details_saved), Toast.LENGTH_SHORT).show();
+                        })
+                        .addOnFailureListener(e ->
+                                Toast.makeText(this, getText(R.string.account_saving_error), Toast.LENGTH_SHORT).show());
             }
 
-            User user = new User(username,email,localUserId);
+            else {
 
-            db.collection("users")
-                    .document(localUserId)
-                    .set(user)
-                    .addOnSuccessListener(s -> {
-                        Toast.makeText(this,getText(R.string.details_saved).toString()
-                                        ,Toast.LENGTH_SHORT).show();
+                db.collection("users")
+                        .whereEqualTo("email", email)
+                        .get()
+                        .addOnSuccessListener(queryDocumentSnapshots -> {
+                            if (!queryDocumentSnapshots.isEmpty()) {
 
-                        binding.createAccountTv.setText(R.string.account_details_text);
-                        binding.createButton.setText(R.string.change_details_text);
-                    })
-                    .addOnFailureListener(e->
-                            Toast.makeText(this,getText(R.string.account_saving_error).toString(),
-                                    Toast.LENGTH_SHORT).show());
+                                User existingUser = queryDocumentSnapshots.getDocuments().get(0).toObject(User.class);
 
+                                if (existingUser != null) {
+
+                                    localUserId = existingUser.getUid();
+                                    sharedPrefs.edit().putString(KEY_LOCAL_USER_ID, localUserId).apply();
+                                    db.collection("users").document(localUserId).update("name", username);
+
+                                    binding.createAccountTv.setText(R.string.account_details_text);
+                                    binding.createButton.setText(R.string.change_details_text);
+
+                                    Toast.makeText(this, getString(R.string.welcome_back_options) + username, Toast.LENGTH_SHORT).show();
+                                }
+                            } else {
+
+                                localUserId = db.collection("users").document().getId();
+                                sharedPrefs.edit().putString(KEY_LOCAL_USER_ID, localUserId).apply();
+
+                                User newUser = new User(username, email, localUserId);
+
+                                db.collection("users")
+                                        .document(localUserId)
+                                        .set(newUser)
+                                        .addOnSuccessListener(s -> {
+                                            Toast.makeText(this, getText(R.string.details_saved), Toast.LENGTH_SHORT).show();
+
+                                            binding.createAccountTv.setText(R.string.account_details_text);
+                                            binding.createButton.setText(R.string.change_details_text);
+                                        })
+                                        .addOnFailureListener(e ->
+                                                Toast.makeText(this, getText(R.string.account_saving_error), Toast.LENGTH_SHORT).show());
+                            }
+                        })
+                        .addOnFailureListener(e -> {
+                            Toast.makeText(this, getString(R.string.error_checking_account) + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        });
+            }
+        });
+
+        binding.btnLogout.setOnClickListener(v -> {
+
+            sharedPrefs.edit().remove(KEY_LOCAL_USER_ID).apply();
+            localUserId = null;
+
+
+            binding.usernameInput.setText("");
+            binding.emailInput.setText("");
+
+
+            binding.createAccountTv.setText(R.string.create_account);
+            binding.createButton.setText(R.string.create_account);
+
+            Toast.makeText(this, R.string.logged_out, Toast.LENGTH_SHORT).show();
         });
     }
 }

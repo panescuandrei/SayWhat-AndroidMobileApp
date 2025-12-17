@@ -1,6 +1,7 @@
 package es.udc.psi.saywhat;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.media.SoundPool;
@@ -16,12 +17,16 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.FirebaseFirestore;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
 import es.udc.psi.saywhat.databinding.ActivitySecondBinding;
+import es.udc.psi.saywhat.user.User;
 
 public class SecondActivity extends AppCompatActivity {
 
@@ -78,6 +83,12 @@ public class SecondActivity extends AppCompatActivity {
 
             //restart game
             startGame();
+        });
+
+        binding.btnLeaderboard.setOnClickListener(v -> {
+            Intent intent = new Intent(SecondActivity.this, LeaderboardActivity.class);
+            startActivity(intent);
+
         });
 
         binding.btnExit.setOnClickListener(v -> {
@@ -205,7 +216,7 @@ public class SecondActivity extends AppCompatActivity {
     //checks players button press against the sequence
     private void handlePlayerInput(int buttonPressed) {
 
-        if(buttonPressed == sequence.get(currentStep)) {
+        if (buttonPressed == sequence.get(currentStep)) {
             //correct button
             currentStep++;
 
@@ -220,8 +231,7 @@ public class SecondActivity extends AppCompatActivity {
                 gameHandler.postDelayed(this::nextRound, 1000);
             }
             // if not at the end, we wait for the next button press
-        }
-        else {
+        } else {
             //wrong button
             if (soundPool != null) {
                 soundPool.play(soundfail, 1, 1, 0, 0, 1);
@@ -229,9 +239,14 @@ public class SecondActivity extends AppCompatActivity {
             //Toast.makeText(this, getText(R.string.noob), Toast.LENGTH_LONG).show();
             //showTemporaryGameStatus(R.string.noob);
             // restart the game after a delay
-           // gameHandler.postDelayed(this::startGame, 2000);
+            // gameHandler.postDelayed(this::startGame, 2000);
 
-            showGameOver();
+            setButtonsEnabled(false);
+
+            gameHandler.postDelayed(() -> {
+                showGameOver();
+            }, 1000);
+
         }
     }
 
@@ -243,14 +258,46 @@ public class SecondActivity extends AppCompatActivity {
 
         int currentHighScore = prefs.getInt(KEY_HIGH_SCORE, 0);
 
-        if(score > currentHighScore) {
+        if (score > currentHighScore) {
             currentHighScore = score;
             prefs.edit().putInt(KEY_HIGH_SCORE, currentHighScore).apply();
         }
 
+        //save highscore to firestore if the user is logged in
+
+        String localUserId = prefs.getString("local_user_id", null);
+
+        if (localUserId != null) {
+            FirebaseFirestore db = FirebaseFirestore.getInstance();
+            DocumentReference userRef = db.collection("users").document(localUserId);
+
+            userRef.get().addOnSuccessListener(documentSnapshot -> {
+                if(documentSnapshot.exists()) {
+                    User user = documentSnapshot.toObject(User.class);
+
+                    if(user != null) {
+                        if(score > user.getHighScore()) {
+                            userRef.update("highScore", score);
+                        }
+                    }
+                }
+            });
+        }
         binding.tvFinalScore.setText(getString(R.string.score_activity) + score);
         binding.tvHighScore.setText(getString(R.string.personal_best_activity) + " " + currentHighScore);
         binding.layoutGameOver.setVisibility(View.VISIBLE);
+
+        binding.layoutGameOver.setAlpha(0f);
+        binding.layoutGameOver.setScaleX(0.5f);
+        binding.layoutGameOver.setScaleY(0.5f);
+
+        binding.layoutGameOver.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(400)
+                .setInterpolator(new android.view.animation.OvershootInterpolator())
+                .start();
     }
 
     //method to light up the button and play its corresponding sound
