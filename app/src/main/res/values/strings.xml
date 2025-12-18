@@ -93,4 +93,6 @@
     <string name="welcome_back_options">"Welcome back, "</string>
     <string name="error_checking_account">"Error checking account: "</string>
 
+    <string name="button_count">BUTTON_COUNT</string>
+
 </resources>

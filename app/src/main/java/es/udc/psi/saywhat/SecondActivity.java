@@ -38,6 +38,7 @@ public class SecondActivity extends AppCompatActivity {
     private int currentRound = 0;
     private int currentStep = 0;
     private boolean isPlayerTurn = false;
+    private int numberOfButtons = 4;
 
     private int numberOfRounds;
     private final Handler gameHandler = new Handler(Looper.getMainLooper());
@@ -45,6 +46,7 @@ public class SecondActivity extends AppCompatActivity {
 
     private SoundPool soundPool;
     private int sound1, sound2, sound3, sound4, soundfail;
+    private int sound5, sound6, sound7, sound8; //WIP
     private int score = 0;
 
     private static final long FLASH_DURATION = 400; // how much the buttons lights up
@@ -66,16 +68,14 @@ public class SecondActivity extends AppCompatActivity {
             return insets;
         });
 
+        numberOfButtons = getIntent().getIntExtra(getString(R.string.button_count), 4);
+
         initializeButtonMap();
-
+        setupLayoutBasedOnDifficulty();
         setupSoundPool();
-
         setupClickListeners();
-
         gameHandler.postDelayed(this::startGame, 500);
-
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-
         binding.btnRetry.setOnClickListener(v -> {
 
             //hide game over screen
@@ -109,7 +109,36 @@ public class SecondActivity extends AppCompatActivity {
         gameButtons.put(2, binding.button2);
         gameButtons.put(3, binding.button3);
         gameButtons.put(4, binding.button4);
+        gameButtons.put(5, binding.button5);
+        gameButtons.put(6, binding.button6);
+        gameButtons.put(7, binding.button7);
+        gameButtons.put(8, binding.button8);
+    }
 
+    private void setupLayoutBasedOnDifficulty() {
+        binding.row3.setVisibility(View.GONE);
+        binding.row4.setVisibility(View.GONE);
+        binding.button5.setVisibility(View.GONE);
+        binding.button6.setVisibility(View.GONE);
+        binding.button7.setVisibility(View.GONE);
+        binding.button8.setVisibility(View.GONE);
+
+        if (numberOfButtons >= 5) {
+            binding.row3.setVisibility(View.VISIBLE);
+            binding.button5.setVisibility(View.VISIBLE);
+        }
+
+        if (numberOfButtons >= 6) {
+            binding.button6.setVisibility(View.VISIBLE);
+        }
+
+        if (numberOfButtons >= 7) {
+            binding.row4.setVisibility(View.VISIBLE);
+            binding.button7.setVisibility(View.VISIBLE);
+        }
+        if (numberOfButtons >= 8) {
+            binding.button8.setVisibility(View.VISIBLE);
+        }
     }
 
     private void setupSoundPool() {
@@ -119,7 +148,7 @@ public class SecondActivity extends AppCompatActivity {
                 .build();
 
         soundPool = new SoundPool.Builder()
-                .setMaxStreams(5) // max 5 sounds at once
+                .setMaxStreams(8) // max 5 sounds at once
                 .setAudioAttributes(audioAttributes)
                 .build();
 
@@ -127,6 +156,10 @@ public class SecondActivity extends AppCompatActivity {
         sound2 = soundPool.load(this, R.raw.b2, 1); // cant remember
         sound3 = soundPool.load(this, R.raw.b3, 1); // the
         sound4 = soundPool.load(this, R.raw.b4, 1); // colors
+        sound5 = soundPool.load(this, R.raw.b4, 1); //change to R.raw.b5 when ill have the mp3
+        sound6 = soundPool.load(this, R.raw.b4, 1); // same here (b6)
+        sound7 = soundPool.load(this, R.raw.b4, 1); // same here (b7)
+        sound8 = soundPool.load(this, R.raw.b4, 1); // same here (b8)
         soundfail = soundPool.load(this, R.raw.duck, 1); //fail sound, temporarily the duck noise cuz none of us found one fitting
     }
 
@@ -143,19 +176,21 @@ public class SecondActivity extends AppCompatActivity {
             else if (v == binding.button2) buttonPressed = 2;
             else if (v == binding.button3) buttonPressed = 3;
             else if (v == binding.button4) buttonPressed = 4;
+            else if (v == binding.button5) buttonPressed = 5;
+            else if (v == binding.button6) buttonPressed = 6;
+            else if (v == binding.button7) buttonPressed = 7;
+            else if (v == binding.button8) buttonPressed = 8;
 
             if (buttonPressed > 0) {
                 flashButtonAndPlaySound(buttonPressed);
                 handlePlayerInput(buttonPressed);
-
             }
-
         };
 
-        binding.button1.setOnClickListener(buttonClickListener);
-        binding.button2.setOnClickListener(buttonClickListener);
-        binding.button3.setOnClickListener(buttonClickListener);
-        binding.button4.setOnClickListener(buttonClickListener);
+        for (int i = 1; i <= numberOfButtons; i++) {
+            Button btn = gameButtons.get(i);
+            if(btn != null) btn.setOnClickListener(buttonClickListener);
+        }
 
     }
 
@@ -179,7 +214,7 @@ public class SecondActivity extends AppCompatActivity {
         currentRound++;
 
 
-        sequence.add(random.nextInt(4) + 1); //add a number between 1 and 4 to the sequence
+        sequence.add(random.nextInt(numberOfButtons) + 1); //add a number up to numberOfButtons
 
        // Toast.makeText(this, "Round " + currentRound, Toast.LENGTH_SHORT).show();
         showPermanentGameStatus(getString(R.string.round1) + currentRound);
@@ -314,6 +349,10 @@ public class SecondActivity extends AppCompatActivity {
             case 2: soundId = sound2; break;
             case 3: soundId = sound3; break;
             case 4: soundId = sound4; break;
+            case 5: soundId = sound5; break;
+            case 6: soundId = sound6; break;
+            case 7: soundId = sound7; break;
+            case 8: soundId = sound8; break;
         }
 
         //play sound
@@ -330,8 +369,10 @@ public class SecondActivity extends AppCompatActivity {
     }
 
     private void setButtonsEnabled(boolean enabled) {
-        for (Button button : gameButtons.values()) {
-            button.setEnabled(enabled);
+        if (gameButtons == null) return;
+        for (int i = 1; i <= numberOfButtons; i++) {
+            Button btn = gameButtons.get(i);
+            if (btn != null) btn.setEnabled(enabled);
         }
     }
 
