@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.util.Log;
@@ -31,6 +32,9 @@ public class MainActivity extends AppCompatActivity {
     private MediaPlayer clickPlayer;
     private SharedPreferences sharedPrefs;
 
+    private String currentLanguageCode;
+
+
 
     @Override
     protected void onResume() {
@@ -40,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
             sharedPrefs = getSharedPreferences(FourthActivity.PREFS_NAME, Context.MODE_PRIVATE);
         }
         applyVolumeSettings();
+        checkLocaleChange();
 
 //        startService(new Intent(this, MusicService.class));
     }
@@ -59,6 +64,10 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        sharedPrefs = getSharedPreferences(FourthActivity.PREFS_NAME, Context.MODE_PRIVATE);
+        loadLocale();
+
         EdgeToEdge.enable(this);
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
@@ -101,6 +110,30 @@ public class MainActivity extends AppCompatActivity {
         return true;
     }
 
+    private void loadLocale() {
+        //get saved language (default to english)
+        String langCode = sharedPrefs.getString(FourthActivity.KEY_LANGUAGE, "en");
+        currentLanguageCode = langCode;
+        setLocale(langCode);
+    }
+
+    private void setLocale(String langCode) {
+        Locale locale = new Locale(langCode);
+        Locale.setDefault(locale);
+        Configuration config = new Configuration();
+        config.setLocale(locale);
+        getResources().updateConfiguration(config, getResources().getDisplayMetrics());
+    }
+
+    private void checkLocaleChange() {
+
+        String savedLang = sharedPrefs.getString(FourthActivity.KEY_LANGUAGE, "en");
+
+        if (!savedLang.equals(currentLanguageCode)) {
+            setLocale(savedLang);
+            recreate();
+        }
+    }
 
     //star animation
     private void startStarRotations(List<ImageView> stars) {
@@ -165,8 +198,11 @@ public class MainActivity extends AppCompatActivity {
                 clickPlayer.start();
             }
 
-            Intent intent = new Intent(MainActivity.this, SecondActivity.class);
-            startActivity(intent);
+            animateButton(v, () -> {
+                Intent intent = new Intent(MainActivity.this, SecondActivity.class);
+                startActivity(intent);
+            });
+
         });
 
         binding.buttonMultiplayer.setOnClickListener(v -> {
@@ -176,30 +212,33 @@ public class MainActivity extends AppCompatActivity {
                 clickPlayer.start();
             }
 
-            String localUserId = sharedPrefs.getString("local_user_id", null);
+            animateButton(v, () -> {
 
-            if(localUserId == null){
-                showGuestNamePopUp();
-                return;
-            }
+                String localUserId = sharedPrefs.getString("local_user_id", null);
 
-            FirebaseFirestore db = FirebaseFirestore.getInstance();
-            db.collection("users")
-                    .document(localUserId)
-                    .get()
-                    .addOnSuccessListener( doc -> {
-                        if(doc.exists()){
-                            User user = doc.toObject(User.class);
-                            if(user != null && user.getName() != null && !user.getName().isEmpty()){
-                                goToMultiplayer(user.getName());
+                if (localUserId == null) {
+                    showGuestNamePopUp();
+                    return;
+                }
+
+                FirebaseFirestore db = FirebaseFirestore.getInstance();
+                db.collection("users")
+                        .document(localUserId)
+                        .get()
+                        .addOnSuccessListener(doc -> {
+                            if (doc.exists()) {
+                                User user = doc.toObject(User.class);
+                                if (user != null && user.getName() != null && !user.getName().isEmpty()) {
+                                    goToMultiplayer(user.getName());
+                                } else {
+                                    showGuestNamePopUp();
+                                }
                             } else {
                                 showGuestNamePopUp();
                             }
-                        } else {
-                            showGuestNamePopUp();
-                        }
-                    })
-                    .addOnFailureListener(e -> showGuestNamePopUp());
+                        })
+                        .addOnFailureListener(e -> showGuestNamePopUp());
+            });
         });
 
         binding.buttonOptions.setOnClickListener(v -> {
@@ -209,9 +248,38 @@ public class MainActivity extends AppCompatActivity {
                 clickPlayer.start();
             }
 
-            Intent intent = new Intent(MainActivity.this, FourthActivity.class);
-            startActivity(intent);
+            animateButton(v, () -> {
+
+                Intent intent = new Intent(MainActivity.this, FourthActivity.class);
+                startActivity(intent);
+
+            });
         });
+
+        binding.buttonSingleplayer.setOnClickListener(v -> {
+            if (clickPlayer != null) {
+                clickPlayer.start();
+            }
+
+            animateButton(v, () -> {
+
+                int[] buttonCounts = {4, 5, 6, 7, 8};
+
+                AlertDialog.Builder builder = new AlertDialog.Builder(this);
+                builder.setTitle(R.string.select_difficulty_title);
+
+                builder.setItems(R.array.difficulty_levels, (dialog, which) -> {
+                    int selectedButtons = buttonCounts[which];
+
+                    Intent intent = new Intent(MainActivity.this, SecondActivity.class);
+                    intent.putExtra(getString(R.string.button_count), selectedButtons);
+                    startActivity(intent);
+                });
+                builder.show();
+            });
+        });
+
+
     }
 
     public void goToMultiplayer(String playerName){
@@ -260,4 +328,25 @@ public class MainActivity extends AppCompatActivity {
 //            }
 //        }
 //    }
+
+
+    private void animateButton(android.view.View view, Runnable action) {
+
+        view.animate()
+                .scaleX(0.9f)
+                .scaleY(0.9f)
+                .setDuration(100)
+                .withEndAction(() -> {
+
+                    view.animate()
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .setInterpolator(new android.view.animation.OvershootInterpolator())
+                            .setDuration(300)
+                            .start();
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(action, 200);
+                })
+                .start();
+
+    }
 }

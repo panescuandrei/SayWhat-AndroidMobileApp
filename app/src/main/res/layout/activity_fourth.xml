@@ -49,6 +49,26 @@
         android:thumbTint="@color/yellow" />
 
     <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="10dp"
+        android:text="@string/change_language"
+        android:textColor="@color/red"
+        android:textSize="20sp"
+        android:fontFamily="@font/carter_one"
+        android:layout_marginBottom="8dp"/>
+
+    <Spinner
+        android:id="@+id/language_spinner"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginLeft="10dp"
+        android:layout_marginRight="10dp"
+        android:layout_marginBottom="32dp"
+        android:backgroundTint="@color/white"
+        android:spinnerMode="dropdown"/>
+
+    <TextView
         android:id="@+id/create_account_tv"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

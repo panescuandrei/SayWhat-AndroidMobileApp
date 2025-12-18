@@ -3,7 +3,10 @@ package es.udc.psi.saywhat;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
 import android.widget.SeekBar;
 import android.widget.Toast;
 
@@ -14,6 +17,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.Locale;
 
 import es.udc.psi.saywhat.databinding.ActivityFourthBinding;
 import es.udc.psi.saywhat.user.User;
@@ -29,6 +34,7 @@ public class FourthActivity extends AppCompatActivity {
     private static final String KEY_LOCAL_USER_ID = "local_user_id";
 //    public static final String KEY_MUSIC_VOLUME = "music_volume";
     public static final String KEY_SOUND_VOLUME = "sound_volume";
+    public static final String KEY_LANGUAGE = "app_language";
     public static final String ACTION_SETTINGS_CHANGED = "es.udc.psi.saywhat.SETTINGS_CHANGED";
 
     @Override
@@ -50,6 +56,7 @@ public class FourthActivity extends AppCompatActivity {
         });
 
         loadSettings();
+        setupLanguageSpinner();
         setupListeners();
 
         setupAccountUi();
@@ -72,6 +79,66 @@ public class FourthActivity extends AppCompatActivity {
         int soundVolume = sharedPrefs.getInt(KEY_SOUND_VOLUME, 100);
         binding.soundVolumeSlider.setProgress(soundVolume);
         binding.soundVolumeSlider.setEnabled(true);
+    }
+
+    private void setupLanguageSpinner() {
+        String[] languages = {"English", "Español", "Română", "Português"};
+        String[] langCodes = {"en", "es", "ro", "pt"};
+        int[] flags = {
+                R.drawable.uk_flag,
+                R.drawable.spain_flag,
+                R.drawable.romania_flag,
+                R.drawable.portugal_flag
+        };
+
+        LanguageAdapter adapter = new LanguageAdapter(this, languages, flags);
+        binding.languageSpinner.setAdapter(adapter);
+
+        String currentLang = sharedPrefs.getString(KEY_LANGUAGE, "en");
+        for (int i = 0; i < langCodes.length; i++) {
+            if (langCodes[i].equals(currentLang)) {
+                binding.languageSpinner.setSelection(i);
+                break;
+            }
+        }
+
+
+        binding.languageSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String selectedCode = langCodes[position];
+                String savedCode = sharedPrefs.getString(KEY_LANGUAGE, "en");
+
+                // Only reload if the language actually changed
+                if (!selectedCode.equals(savedCode)) {
+                    setLocale(selectedCode);
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+    }
+
+    private void setLocale(String langCode) {
+        Locale locale = new Locale(langCode);
+        Locale.setDefault(locale);
+        Configuration config = new Configuration();
+        config.setLocale(locale);
+
+        // Update Configuration
+        getResources().updateConfiguration(config, getResources().getDisplayMetrics());
+
+        // Save preference
+        SharedPreferences.Editor editor = sharedPrefs.edit();
+        editor.putString(KEY_LANGUAGE, langCode);
+        editor.apply();
+
+        // Restart Activity to apply changes
+        Intent intent = getIntent();
+        finish();
+        startActivity(intent);
     }
 
     private void setupListeners() {

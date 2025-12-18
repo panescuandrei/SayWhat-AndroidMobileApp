@@ -34,6 +34,13 @@
     <string name="sound">Volumen de sonidos</string>
 
     <!-- ========================= -->
+    <!-- Video / Language -->
+    <!-- ========================= -->
+    <string name="flag">Bandera</string>
+    <string name="language">Idioma</string>
+
+
+    <!-- ========================= -->
     <!-- Player / Account -->
     <!-- ========================= -->
     <string name="player_input">Introduce tu nombre</string>
@@ -83,6 +90,19 @@
 
     <string name="personal_best">Mejor marca personal: 50</string>
     <string name="personal_best_activity">Mejor marca personal: </string>
+
+    <!-- ========================= -->
+    <!-- Singleplayer / Game mode -->
+    <!-- ========================= -->
+    <string name="select_difficulty_title">Seleccionar Dificultad</string>
+
+    <string-array name="difficulty_levels">
+        <item>4 Botones (Clásico)</item>
+        <item>5 Botones</item>
+        <item>6 Botones</item>
+        <item>7 Botones</item>
+        <item>8 Botones (Extremo)</item>
+    </string-array>
 
     <!-- ========================= -->
     <!-- Multiplayer / Lobby -->
@@ -166,5 +186,6 @@
     <string name="button_count">BUTTON_COUNT</string>
     <string name="_1">1</string>
     <string name="_scorevalue">100</string>
+    <string name="change_language">Change Language</string>
 
 </resources>
