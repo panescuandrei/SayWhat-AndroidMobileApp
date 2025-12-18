@@ -1,73 +1,170 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- ========================= -->
+    <!-- App -->
+    <!-- ========================= -->
     <string name="app_name">SayWhat?</string>
-    <string name="button_multiplayer">Împreună</string>
+
+    <!-- ========================= -->
+    <!-- Main Menu / Navigation -->
+    <!-- ========================= -->
+    <string name="button_singleplayer">Un jucător</string>
+    <string name="button_multiplayer">Multiplayer</string>
     <string name="button_options">Opțiuni</string>
-    <string name="button_singleplayer">Singur</string>
-    <string name="music">Volumul Muzicii</string>
-    <string name="sound">Volumul Sunetelor</string>
-    <string name="player_input">Introduceți numele dvs</string>
-    <string name="player_input_title">Alege o poreclă</string>
+    <string name="leaderboard">Clasament</string>
+    <string name="log_out">Deconectare</string>
+    <string name="logged_out">Deconectat</string>
+
+    <!-- ========================= -->
+    <!-- Buttons / Actions -->
+    <!-- ========================= -->
     <string name="ok">OK</string>
-    <string name="cancel">Anula</string>
-    <string name="name_required">Nume Necesar</string>
-    <string name="email_required">Email Necesar</string>
-    <string name="player_input_email">Alege un email</string>
-    <string name="create_account">Creeaza Cont</string>
-    <string name="account_details_text">Detalii Cont</string>
-    <string name="change_details_text">Schimbați Detaliile</string>
-    <string name="account_error">Eroare la Incărcarea Contului</string>
-    <string name="details_saved">Detalii Salvate</string>
-    <string name="account_saving_error">Eroare la Salvare: </string>
-    <string name="get_ready">Pregatește-te!</string>
+    <string name="cancel">Anulează</string>
+    <string name="yes_text">Da</string>
+    <string name="no_text">Nu</string>
+    <string name="retry_description">Reîncearcă</string>
+    <string name="exit_to_main_menu">Ieșire la meniul principal</string>
+    <string name="start" translatable="false">START</string>
+    <string name="join">Alătură-te</string>
+
+    <!-- ========================= -->
+    <!-- Audio / Settings -->
+    <!-- ========================= -->
+    <string name="music">Volum muzică</string>
+    <string name="sound">Volum sunete</string>
+
+    <!-- ========================= -->
+    <!-- Player / Account -->
+    <!-- ========================= -->
+    <string name="player_input">Introdu numele tău</string>
+    <string name="player_input_title">Alege o poreclă</string>
+    <string name="player_input_email">Introdu adresa de e-mail</string>
+    <string name="name_required">Nume de utilizator obligatoriu</string>
+    <string name="email_required">E-mail obligatoriu</string>
+
+    <string name="create_account">Creează cont</string>
+    <string name="account_details_text">Detalii cont</string>
+    <string name="change_details_text">Modifică detaliile</string>
+    <string name="details_saved">Detalii salvate</string>
+
+    <string name="account_error">Eroare la încărcarea contului</string>
+    <string name="account_saving_error">Eroare la salvare: </string>
+    <string name="error_checking_account">Eroare la verificarea contului: </string>
+
+    <string name="welcome">Bun venit, </string>
+    <string name="welcome_back_options">Bun venit din nou, </string>
+
+    <!-- ========================= -->
+    <!-- Game Flow / States -->
+    <!-- ========================= -->
+    <string name="get_ready">Pregătește-te!</string>
     <string name="your_turn">Rândul tău!</string>
+    <string name="not_your_turn">Nu este rândul tău!</string>
+
     <string name="correct_sequence">Corect!</string>
-    <string name="noob">Greșit! Joc Terminat</string>
-    <string name="round">Runda 5</string>
-    <string name="round1">"Runda "</string>
-    <string name="multiplayer_access_title">Configurare Multiplayer</string>
-    <string name="multiplayer_access_message">Ai nevoie de un profil ca să te joci, sau te poți juca ca un Guest.</string>
-    <string name="play_as_guest">Joaca ca Guest</string>
-
-    <string name="create_match">Creează Meci</string>
-    <string name="join_match">Intră într-un meci</string>
-    <string name="welcome_guest">Bun venit, Guest_1234!</string>
-    <string name="welcome_player_placeholder">Bun venit, %1$s!</string>
-
-
-    <string name="wrong_button_text">❌ Butonul Greșit!</string>
-    <string name="next_round">Următoarea rundă!</string>
+    <string name="wrong_button_text">❌ Buton greșit!</string>
     <string name="you_won_text">🎉 Ai câștigat!</string>
-    <string name="welcome">"Bine ai venit, "</string>
-    <string name="score">Scor: 0</string>
+    <string name="noob">Greșit! Joc terminat</string>
+
+    <string name="next_round">Runda următoare!</string>
+    <string name="round">Runda 5</string>
+    <string name="round1">Runda </string>
+
     <string name="game_over">JOC TERMINAT!</string>
+    <string name="starting">Se pornește…</string>
+    <string name="creating">Se creează…</string>
+
+    <!-- ========================= -->
+    <!-- Scores -->
+    <!-- ========================= -->
+    <string name="score">Scor: 0</string>
+    <string name="score_activity">Scor: </string>
     <string name="score_gameover">Scor: 15</string>
-    <string name="retry_description">Mai încearcă</string>
-    <string name="exit_to_main_menu">Înapoi la pagina principală</string>
-    <string name="score_activity">"Scor: "</string>
-    <string name="personal_best">Record personal: 50</string>
-    <string name="personal_best_activity">"Record personal: "</string>
-    <string name="game_code">"Codul Meciului: "</string>
-    <string name="players_joined">"Jucători intrați: "</string>
-    <string name="join">Intră</string>
-    <string name="enter_game_code">"Introduceți codul: "</string>
-    <string name="player_no">Jucători rămași: 3</string>
-    <string name="player_turn">Jucătorul 2</string>
+
+    <string name="personal_best">Cel mai bun scor: 50</string>
+    <string name="personal_best_activity">Cel mai bun scor: </string>
+
+    <!-- ========================= -->
+    <!-- Multiplayer / Lobby -->
+    <!-- ========================= -->
+    <string name="multiplayer_access_title">Configurare multiplayer</string>
+    <string name="multiplayer_access_message">
+        Ai nevoie de un profil pentru a juca sau poți juca ca invitat.
+    </string>
+    <string name="play_as_guest">Joacă ca invitat</string>
+
+    <string name="create_match">Creează meci</string>
+    <string name="join_match">Alătură-te meciului</string>
+    <string name="enter_game_code">Introdu codul jocului:</string>
+    <string name="game_code">Codul jocului:</string>
+
+    <string name="wait_more_players">Așteaptă mai mulți jucători!</string>
+    <string name="waiting_for_host">Se așteaptă gazda…</string>
+
+    <!-- ========================= -->
+    <!-- Leaving / Confirmations -->
+    <!-- ========================= -->
+    <string name="leaving_game_title">Părăsire joc</string>
+    <string name="leaving_game_message">
+        Sigur vrei să părăsești jocul? Vei pierde tot progresul.
+    </string>
+
+    <string name="leaving_lobby_title">Părăsire lobby</string>
+    <string name="leaving_lobby_message">
+        Sigur vrei să părăsești lobby-ul? Vei pierde locul.
+    </string>
+
+    <!-- ========================= -->
+    <!-- Multiplayer Game States -->
+    <!-- ========================= -->
+    <string name="players_joined">Jucători alăturați: </string>
     <string name="game_players_count">Jucători: %d</string>
-    <string name="game_player_watch">Jucător %d\\nAtenție!</string>
-    <string name="game_player_playing">Jucătorul %d joacă...</string>
-    <string name="game_new_button_unlocked">S-a adăugat un nou buton!</string>
-    <string name="game_player_eliminated">Jucătorul %d\\nELIMINAT!</string>
-    <string name="game_player_wins">Jucătorul %d\\nA CÂȘTIGAT!</string>
-    <string name="not_your_turn">Nu e rândul tău!</string>
+    <string name="player_no">Jucători rămași: 3 </string>
+    <string name="player_turn">Jucătorul 2</string>
+
+    <string name="game_player_watch">Jucătorul %s\nPrivește!</string>
+    <string name="game_player_playing">Jucătorul %s joacă…</string>
+    <string name="game_new_button_unlocked">A fost adăugat un buton nou!</string>
+    <string name="game_player_eliminated">Jucătorul %s\nELIMINAT!</string>
+    <string name="game_player_wins">Jucătorul %s\nCÂȘTIGĂ!</string>
+
     <string name="eliminated">ELIMINAT</string>
-    <string name="failed_to_join">Conectarea a eșuat</string>
-    <string name="game_not_found">Jocul nu a fost găsit</string>
+    <string name="host_left">Joc încheiat - Gazda a părăsit</string>
+
+    <!-- ========================= -->
+    <!-- Errors / Network -->
+    <!-- ========================= -->
+    <string name="failed_to_join">Nu s-a putut alătura</string>
+    <string name="game_not_found">Joc negăsit</string>
     <string name="network_error">Eroare de rețea</string>
-    <string name="creating">Se creează...</string>
-    <string name="error_creating_game">Eroare la creare</string>
-    <string name="waiting_for_host">Se așteaptă gazda...</string>
+    <string name="error_creating_game">Eroare la crearea jocului</string>
     <string name="error_loading_game">Eroare la încărcarea jocului</string>
-    <string name="game_already_in_progress">Jocul deja a început!</string>
-    <string name="starting">Se începe...</string>
+    <string name="game_already_in_progress">Jocul este deja în desfășurare!</string>
+
+    <!-- ========================= -->
+    <!-- Leaderboard -->
+    <!-- ========================= -->
+    <string name="failed_to_load_leaderboard">Nu s-a putut încărca clasamentul</string>
+    <string name="top_50_players">TOP 50 JUCĂTORI</string>
+    <string name="numberrank">#</string>
+    <string name="player_leaderboard">Jucător</string>
+    <string name="score_leaderboard">Scor</string>
+    <string name="player_name_leaderboard">Nume jucător</string>
+
+    <!-- ========================= -->
+    <!-- Non-translatable / UI Symbols -->
+    <!-- ========================= -->
+    <string name="button1" translatable="false">⬤</string>
+    <string name="button2" translatable="false">⬤⬤</string>
+    <string name="button3" translatable="false">⬤\n⬤⬤</string>
+    <string name="button4" translatable="false">⬤⬤\n⬤⬤</string>
+    <string name="button5" translatable="false">⬤⬤\n⬤⬤⬤</string>
+    <string name="button6" translatable="false">⬤⬤⬤\n⬤⬤⬤</string>
+    <string name="button7" translatable="false">⬤⬤⬤\n⬤⬤⬤⬤</string>
+    <string name="button8" translatable="false">⬤⬤⬤⬤\n⬤⬤⬤⬤</string>
+
+    <string name="button_count">BUTTON_COUNT</string>
+    <string name="_1">1</string>
+    <string name="_scorevalue">100</string>
+
 </resources>

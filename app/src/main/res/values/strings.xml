@@ -1,22 +1,159 @@
 <resources>
+
+    <!-- ========================= -->
+    <!-- App -->
+    <!-- ========================= -->
     <string name="app_name">SayWhat?</string>
+
+    <!-- ========================= -->
+    <!-- Main Menu / Navigation -->
+    <!-- ========================= -->
     <string name="button_singleplayer">Singleplayer</string>
     <string name="button_multiplayer">Multiplayer</string>
     <string name="button_options">Options</string>
+    <string name="leaderboard">Leaderboard</string>
+    <string name="log_out">Log Out</string>
+    <string name="logged_out">Logged out</string>
+
+    <!-- ========================= -->
+    <!-- Buttons / Actions -->
+    <!-- ========================= -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="yes_text">Yes</string>
+    <string name="no_text">No</string>
+    <string name="retry_description">Retry</string>
+    <string name="exit_to_main_menu">Exit to Main Menu</string>
+    <string name="start" translatable="false">START</string>
+    <string name="join">Join</string>
+
+    <!-- ========================= -->
+    <!-- Audio / Settings -->
+    <!-- ========================= -->
     <string name="music">Music Volume</string>
     <string name="sound">Sounds Volume</string>
-    <string name="wrong_button_text">❌ Wrong button!</string>
-    <string name="you_won_text">🎉 You Won!</string>
-    <string name="next_round">Next round!</string>
+
+    <!-- ========================= -->
+    <!-- Player / Account -->
+    <!-- ========================= -->
     <string name="player_input">Enter your name</string>
     <string name="player_input_title">Choose a Nickname</string>
     <string name="player_input_email">Enter your email</string>
-    <string name="ok">OK</string>
-    <string name="cancel">Cancel</string>
     <string name="name_required">Username Required</string>
     <string name="email_required">Email Required</string>
 
+    <string name="create_account">Create Account</string>
+    <string name="account_details_text">Account Details</string>
+    <string name="change_details_text">Change Details</string>
+    <string name="details_saved">Details Saved</string>
 
+    <string name="account_error">Error Loading Account</string>
+    <string name="account_saving_error">Error Saving: </string>
+    <string name="error_checking_account">Error checking account: </string>
+
+    <string name="welcome">Welcome, </string>
+    <string name="welcome_back_options">Welcome back, </string>
+
+    <!-- ========================= -->
+    <!-- Game Flow / States -->
+    <!-- ========================= -->
+    <string name="get_ready">Get Ready!</string>
+    <string name="your_turn">Your Turn!</string>
+    <string name="not_your_turn">Not your turn!</string>
+
+    <string name="correct_sequence">Correct!</string>
+    <string name="wrong_button_text">❌ Wrong button!</string>
+    <string name="you_won_text">🎉 You Won!</string>
+    <string name="noob">Wrong! Game Over</string>
+
+    <string name="next_round">Next round!</string>
+    <string name="round">Round 5</string>
+    <string name="round1">Round </string>
+
+    <string name="game_over">GAME OVER!</string>
+    <string name="starting">Starting…</string>
+    <string name="creating">Creating…</string>
+
+    <!-- ========================= -->
+    <!-- Scores -->
+    <!-- ========================= -->
+    <string name="score">Score: 0</string>
+    <string name="score_activity">Score: </string>
+    <string name="score_gameover">Score: 15</string>
+
+    <string name="personal_best">Personal Best: 50</string>
+    <string name="personal_best_activity">Personal Best: </string>
+
+    <!-- ========================= -->
+    <!-- Multiplayer / Lobby -->
+    <!-- ========================= -->
+    <string name="multiplayer_access_title">Multiplayer Setup</string>
+    <string name="multiplayer_access_message">
+        You need a profile to play, or you can play as a guest.
+    </string>
+    <string name="play_as_guest">Play as Guest</string>
+
+    <string name="create_match">Create Match</string>
+    <string name="join_match">Join Match</string>
+    <string name="enter_game_code">Enter game code:</string>
+    <string name="game_code">Game Code:</string>
+
+    <string name="wait_more_players">Wait for more players!</string>
+    <string name="waiting_for_host">Waiting for Host…</string>
+
+    <!-- ========================= -->
+    <!-- Leaving / Confirmations -->
+    <!-- ========================= -->
+    <string name="leaving_game_title">Leaving Game</string>
+    <string name="leaving_game_message">
+        Are you sure you want to leave the game? You\'ll lose all progress.
+    </string>
+
+    <string name="leaving_lobby_title">Leaving Lobby</string>
+    <string name="leaving_lobby_message">
+        Are you sure you want to leave the lobby? You\'ll lose your spot.
+    </string>
+
+    <!-- ========================= -->
+    <!-- Multiplayer Game States -->
+    <!-- ========================= -->
+    <string name="players_joined">Players joined: </string>
+    <string name="game_players_count">Players: %d</string>
+    <string name="player_no">Players remaining: 3 </string>
+    <string name="player_turn">Player 2</string>
+
+    <string name="game_player_watch">Player %s\nWatch!</string>
+    <string name="game_player_playing">Player %s playing…</string>
+    <string name="game_new_button_unlocked">A new button was added!</string>
+    <string name="game_player_eliminated">Player %s\nELIMINATED!</string>
+    <string name="game_player_wins">Player %s\nWINS!</string>
+
+    <string name="eliminated">ELIMINATED</string>
+    <string name="host_left">Game Ended - Host Left</string>
+
+    <!-- ========================= -->
+    <!-- Errors / Network -->
+    <!-- ========================= -->
+    <string name="failed_to_join">Failed to join</string>
+    <string name="game_not_found">Game not found</string>
+    <string name="network_error">Network error</string>
+    <string name="error_creating_game">Error creating game</string>
+    <string name="error_loading_game">Error loading game</string>
+    <string name="game_already_in_progress">Game already in progress!</string>
+
+    <!-- ========================= -->
+    <!-- Leaderboard -->
+    <!-- ========================= -->
+    <string name="failed_to_load_leaderboard">Failed to load leaderboard</string>
+    <string name="top_50_players">TOP 50 PLAYERS</string>
+    <string name="numberrank">#</string>
+    <string name="player_leaderboard">Player</string>
+    <string name="score_leaderboard">Score</string>
+    <string name="player_name_leaderboard">Player Name</string>
+
+    <!-- ========================= -->
+    <!-- Non-translatable / UI Symbols -->
+    <!-- ========================= -->
     <string name="button1" translatable="false">⬤</string>
     <string name="button2" translatable="false">⬤⬤</string>
     <string name="button3" translatable="false">⬤\n⬤⬤</string>
@@ -25,74 +162,9 @@
     <string name="button6" translatable="false">⬤⬤⬤\n⬤⬤⬤</string>
     <string name="button7" translatable="false">⬤⬤⬤\n⬤⬤⬤⬤</string>
     <string name="button8" translatable="false">⬤⬤⬤⬤\n⬤⬤⬤⬤</string>
-    <string name="get_ready">Get Ready!</string>
-    <string name="your_turn">Your Turn!</string>
-    <string name="correct_sequence">Correct!</string>
-    <string name="noob">Wrong! Game Over</string>
-    <string name="round">Round 5</string>
-    <string name="round1">"Round "</string>
-
-    <string name="create_account">Create Account</string>
-    <string name="account_details_text">Account Details</string>
-    <string name="change_details_text">Change Details</string>
-    <string name="account_error">Error Loading Account</string>
-    <string name="details_saved">Details Saved</string>
-    <string name="account_saving_error">Error Saving: </string>
-    <string name="multiplayer_access_title">Multiplayer Setup</string>
-    <string name="multiplayer_access_message">You need a profile to play, or you can play as a guest.</string>
-    <string name="play_as_guest">Play as Guest</string>
-
-    <string name="create_match">Create Match</string>
-    <string name="join_match">Join Match</string>
-    <string name="welcome">Welcome,  </string>
-    <string name="score">Score: 0</string>
-    <string name="game_over">GAME OVER!</string>
-    <string name="score_gameover">Score: 15</string>
-    <string name="retry_description">Retry</string>
-    <string name="exit_to_main_menu">Exit to Main Menu</string>
-    <string name="score_activity">"Score: "</string>
-    <string name="personal_best">Personal Best: 50</string>
-    <string name="personal_best_activity">Personal Best: </string>
-    <string name="game_code">Game Code:</string>
-    <string name="players_joined">"Players joined: "</string>
-    <string name="start" translatable="false">START</string>
-    <string name="join">Join</string>
-    <string name="enter_game_code">Enter game code:</string>
-
-    <string name="player_no">"Players remaining: 3 "</string>
-    <string name="player_turn">Player 2</string>
-    <string name="game_players_count">Players: %d</string>
-    <string name="game_player_watch">Player %d\nWatch!</string>
-    <string name="game_player_playing">Player %d playing...</string>
-    <string name="game_new_button_unlocked">A new button was added!</string>
-    <string name="game_player_eliminated">Player %d\nELIMINATED!</string>
-    <string name="game_player_wins">Player %d\nWINS!</string>
-    <string name="not_your_turn">Not your turn!</string>
-    <string name="eliminated">ELIMINATED</string>
-    <string name="failed_to_join">Failed to join</string>
-    <string name="game_not_found">Game not found</string>
-    <string name="network_error">Network error</string>
-    <string name="creating">Creating...</string>
-    <string name="error_creating_game">Error creating game</string>
-    <string name="waiting_for_host">Waiting for Host...</string>
-    <string name="error_loading_game">Error loading game</string>
-    <string name="game_already_in_progress">Game already in progress!</string>
-    <string name="starting">Starting...</string>
-
-    <string name="leaderboard">Leaderboard</string>
-    <string name="failed_to_load_leaderboard">Failed to load leaderboard</string>
-    <string name="top_50_players">TOP 50 PLAYERS</string>
-    <string name="_1">1</string>
-    <string name="numberrank">#</string>
-    <string name="player_leaderboard">Player</string>
-    <string name="score_leaderboard">Score</string>
-    <string name="player_name_leaderboard">Player Name</string>
-    <string name="_scorevalue">100</string>
-    <string name="log_out">Log Out</string>
-    <string name="logged_out">Logged out</string>
-    <string name="welcome_back_options">"Welcome back, "</string>
-    <string name="error_checking_account">"Error checking account: "</string>
 
     <string name="button_count">BUTTON_COUNT</string>
+    <string name="_1">1</string>
+    <string name="_scorevalue">100</string>
 
 </resources>

@@ -165,11 +165,8 @@ public class MainActivity extends AppCompatActivity {
                 clickPlayer.start();
             }
 
-            animateButton(v, () -> {
-                Intent intent = new Intent(MainActivity.this, SecondActivity.class);
-                startActivity(intent);
-            });
-
+            Intent intent = new Intent(MainActivity.this, SecondActivity.class);
+            startActivity(intent);
         });
 
         binding.buttonMultiplayer.setOnClickListener(v -> {
@@ -178,10 +175,6 @@ public class MainActivity extends AppCompatActivity {
             if (clickPlayer != null) {
                 clickPlayer.start();
             }
-
-            animateButton(v, () -> {
-
-
 
             String localUserId = sharedPrefs.getString("local_user_id", null);
 
@@ -207,7 +200,6 @@ public class MainActivity extends AppCompatActivity {
                         }
                     })
                     .addOnFailureListener(e -> showGuestNamePopUp());
-            });
         });
 
         binding.buttonOptions.setOnClickListener(v -> {
@@ -217,46 +209,9 @@ public class MainActivity extends AppCompatActivity {
                 clickPlayer.start();
             }
 
-            animateButton(v, () -> {
-
             Intent intent = new Intent(MainActivity.this, FourthActivity.class);
             startActivity(intent);
-
-            });
         });
-
-
-        binding.buttonSingleplayer.setOnClickListener(v -> {
-            if (clickPlayer != null) {
-                clickPlayer.start();
-            }
-
-            animateButton(v, () -> {
-                // Show Difficulty Selection Dialog
-                String[] difficulties = {
-                        "4 Buttons (Classic)",
-                        "5 Buttons",
-                        "6 Buttons",
-                        "7 Buttons",
-                        "8 Buttons (Extreme)"
-                };
-
-                int[] buttonCounts = {4, 5, 6, 7, 8};
-
-                AlertDialog.Builder builder = new AlertDialog.Builder(this);
-                builder.setTitle("Select Difficulty");
-                builder.setItems(difficulties, (dialog, which) -> {
-                    int selectedButtons = buttonCounts[which];
-
-                    Intent intent = new Intent(MainActivity.this, SecondActivity.class);
-                    intent.putExtra(getString(R.string.button_count), selectedButtons);
-                    startActivity(intent);
-                });
-                builder.show();
-            });
-        });
-
-
     }
 
     public void goToMultiplayer(String playerName){
@@ -305,25 +260,4 @@ public class MainActivity extends AppCompatActivity {
 //            }
 //        }
 //    }
-
-
-    private void animateButton(android.view.View view, Runnable action) {
-
-        view.animate()
-                .scaleX(0.9f)
-                .scaleY(0.9f)
-                .setDuration(100)
-                .withEndAction(() -> {
-
-                    view.animate()
-                            .scaleX(1f)
-                            .scaleY(1f)
-                            .setInterpolator(new android.view.animation.OvershootInterpolator())
-                            .setDuration(300)
-                            .start();
-                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(action, 200);
-                })
-                .start();
-
-    }
 }

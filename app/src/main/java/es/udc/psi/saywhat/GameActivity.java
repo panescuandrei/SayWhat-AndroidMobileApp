@@ -1,17 +1,25 @@
 package es.udc.psi.saywhat;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.View;
 import android.widget.Button;
 import android.widget.Toast;
+
+import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import es.udc.psi.saywhat.databinding.ActivityGameBinding;
@@ -26,16 +34,24 @@ public class GameActivity extends AppCompatActivity {
     private FirebaseFirestore db;
     private ListenerRegistration gameListener;
     private String gameId;
-    private int myPlayerIndex = -1;
+    private String myUid;
+    private String status;
+    private String lastTurnUid = null;
+
     private boolean isHost = false;
 
     // local GameState (from db)
+    private Map<String, Game.PlayerInfo> playersMap;
+    private List<String> activePlayers;
+    private String currentTurnUid;
+
     private List<Integer> sequence = new ArrayList<>();
-    private List<Integer> activePlayers = new ArrayList<>();
-    private int currentPlayerIndex = 0;
     private int currentInputIndex = 0;
     private int buttonsUnlocked = 4;
     private boolean isUserTurn = false;
+    private boolean isMovingOutOfGame = false;
+    private boolean leaveHandled = false;
+    private boolean hasNavigated = false;
 
     private Handler handler = new Handler();
     private Random random = new Random();
@@ -47,20 +63,92 @@ public class GameActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         db = FirebaseFirestore.getInstance();
-        initViews();
 
-        int playerCount = getIntent().getIntExtra("PLAYER_COUNT", 2);
         gameId = getIntent().getStringExtra("GAME_ID");
-        myPlayerIndex = getIntent().getIntExtra("MY_PLAYER_INDEX", -1);
 
-        binding.tvPlayerCount.setText(getString(R.string.game_players_count, playerCount));
-
-        if (myPlayerIndex == 0) {
-            isHost = true;
-            initializeOnlineGame(playerCount);
+        if(gameId == null){
+            finish();
+            return;
         }
 
+        myUid = getSharedPreferences("GameSettings",MODE_PRIVATE)
+                .getString("local_user_id", null);
+
+        if (myUid == null) {
+            finish();
+            return;
+        }
+
+        binding.tvPlayerTurn.setVisibility(View.GONE);
+        binding.tvPlayerCount.setText("");
+
+        initViews();
+
         listenForGameUpdates();
+
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+
+        getOnBackPressedDispatcher().addCallback(this,
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        showLeaveConfirmationDialog();
+                    }
+                });
+    }
+
+    public void showLeaveConfirmationDialog(){
+        new AlertDialog.Builder(this).setTitle(R.string.leaving_game_title).
+                setMessage(R.string.leaving_game_message).
+                setPositiveButton(R.string.yes_text, (dialog, which) -> {
+                    dialog.dismiss();
+                    leaveGameHandle();
+                }).setNegativeButton(R.string.no_text, (dialog, which) -> {
+                    dialog.dismiss();
+                }).setCancelable(true).show();
+    }
+
+
+    private void updateTurnFlow(Game game) {
+        if (currentTurnUid == null) return;
+
+        if (!currentTurnUid.equals(lastTurnUid)) {
+            lastTurnUid = currentTurnUid;
+            startTurnVideo();
+            return;
+        }
+
+        updateTurnUI();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        showLeaveConfirmationDialog();
+        return true;
+    }
+
+    private void leaveGameHandle(){
+        if (leaveHandled) {
+            finish();
+            return;
+        }
+
+        leaveHandled = true;
+        isMovingOutOfGame = true;
+
+        db.collection("games").document(gameId)
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    String hostId = snapshot.getString("hostId");
+                    if (myUid.equals(hostId)) {
+                        db.collection("games").document(gameId)
+                                .update("status", "ENDED");
+                    } else {
+                        eliminateMyself();
+                        finish();
+                    }
+                    finish();
+                });
     }
 
     private void initViews() {
@@ -79,49 +167,42 @@ public class GameActivity extends AppCompatActivity {
         }
     }
 
-    private void initializeOnlineGame(int count) {
-        List<Integer> initialPlayers = new ArrayList<>();
-        for (int i = 1; i <= count; i++) initialPlayers.add(i);
-
-        List<Integer> initialSequence = new ArrayList<>();
-        initialSequence.add(random.nextInt(4));
-
-        db.collection("games").document(gameId)
-                .update(
-                        "activePlayerIds", initialPlayers,
-                        "sequence", initialSequence,
-                        "currentPlayerIndex", 0,
-                        "sequence", initialSequence,
-                        "buttonsUnlocked", 4,
-                        "lastUpdateTimestamp", System.currentTimeMillis()
-                );
-    }
-
     private void listenForGameUpdates() {
         gameListener = db.collection("games").document(gameId)
                 .addSnapshotListener((snapshot, e) -> {
-                    if (e != null || snapshot == null || !snapshot.exists()) return;
+                    if (e != null) {
+                        Toast.makeText(this, R.string.error_loading_game, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
 
-                    Game game = snapshot.toObject(Game.class);
-                    if (game == null) return;
-
-                    syncGameState(game);
+                    if (snapshot != null && snapshot.exists()) {
+                        Game game = snapshot.toObject(Game.class);
+                        if (game != null) {
+                            syncGameState(game);
+                        }
+                    }
                 });
     }
 
     private void syncGameState(Game game) {
-        this.activePlayers = game.getActivePlayerIds();
-        this.currentPlayerIndex = game.getCurrentPlayerIndex();
+        this.sequence = game.getSequence();
         this.buttonsUnlocked = game.getButtonsUnlocked();
+        this.currentTurnUid = game.getCurrentTurnUid();
+        this.status = game.getStatus();
+
+        this.playersMap = game.getPlayers();
+        this.activePlayers = game.getTurnOrder();
+
+        if ("ENDED".equals(status)
+                || activePlayers == null
+                || activePlayers.isEmpty()
+                || currentTurnUid == null) {
+            goToLeaderboard();
+            return;
+        }
 
         updateButtonVisibility();
-
-        if (game.getSequence().size() > this.sequence.size()) {
-            this.sequence = game.getSequence();
-            startTurnVideo();
-        } else {
-            updateTurnUI();
-        }
+        updateTurnFlow(game);
     }
 
     private void updateButtonVisibility() {
@@ -136,13 +217,22 @@ public class GameActivity extends AppCompatActivity {
         }
     }
 
+    private void goToLeaderboard() {
+        if (hasNavigated) return;
+        hasNavigated = true;
+
+        startActivity(new Intent(this, LeaderboardActivity.class));
+        finish();
+    }
+
     private void startTurnVideo() {
         isUserTurn = false;
         currentInputIndex = 0;
 
-        if (!activePlayers.isEmpty()) {
-            int playerId = activePlayers.get(currentPlayerIndex);
-            binding.tvPlayerTurn.setText(getString(R.string.game_player_watch, playerId));
+        if (currentTurnUid != null) {
+            binding.tvPlayerTurn.setText(
+                    getString(R.string.game_player_watch, resolveName(currentTurnUid))
+            );
             binding.tvPlayerTurn.setVisibility(View.VISIBLE);
         }
 
@@ -154,53 +244,49 @@ public class GameActivity extends AppCompatActivity {
 
     private void playSequence() {
         long delay = 0;
+        long flash = 850;
 
         for (int colorIndex : sequence) {
-            handler.postDelayed(() -> flashButton(colorIndex), delay);
-            delay += 800;
+            handler.postDelayed(() -> flashButton(colorIndex, flash), delay);
+            delay += 1100;
         }
 
         handler.postDelayed(this::updateTurnUI, delay);
     }
 
     private void updateTurnUI() {
-        if (activePlayers.isEmpty()) return;
+        if (currentTurnUid == null) return;
 
-        if (currentPlayerIndex >= activePlayers.size()) currentPlayerIndex = 0;
+        String name = resolveName(currentTurnUid);
+        binding.tvPlayerTurn.setText(
+                getString(R.string.game_player_playing, name)
+        );
+        binding.tvPlayerTurn.setVisibility(View.VISIBLE);
 
-        int currentTurnPlayerId = activePlayers.get(currentPlayerIndex);
-
-        binding.tvPlayerCount.setText(getString(R.string.game_player_playing, currentTurnPlayerId));
-
-        if (currentTurnPlayerId == (myPlayerIndex + 1)) {
-            isUserTurn = true;
-            currentInputIndex = 0;
-            Toast.makeText(this, R.string.your_turn, Toast.LENGTH_SHORT).show();
-        } else {
-            isUserTurn = false;
-        }
-
-//        if (isHost && currentPlayerIndex == 0 && currentInputIndex == 0) {
-//
-//        }
+        isUserTurn = myUid.equals(currentTurnUid);
+        currentInputIndex = 0;
     }
 
-    private void flashButton(int index) {
+    private String resolveName(String uId){
+        Game.PlayerInfo info = playersMap != null ? playersMap.get(uId) : null;
+        return info != null && info.getName() != null ? info.getName() : "Player";
+    }
+
+    private void flashButton(int index, long flashMs) {
         Button btn = gameButtons[index];
         btn.setAlpha(0.5f);
-        handler.postDelayed(() -> btn.setAlpha(1.0f), 400);
+        handler.postDelayed(() -> btn.setAlpha(1.0f), flashMs);
     }
 
     private void handlePlayerInput(int index) {
-        int currentTurnPlayerId = activePlayers.get(currentPlayerIndex);
-        if (currentTurnPlayerId != (myPlayerIndex + 1)) {
+
+        if (!isUserTurn) {
             Toast.makeText(this, R.string.not_your_turn, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        if (!isUserTurn) return;
-
-        flashButton(index);
+        flashButton(index, 700);
+        if (sequence == null || sequence.isEmpty()) return;
 
         if (index == sequence.get(currentInputIndex)) {
             currentInputIndex++;
@@ -215,23 +301,21 @@ public class GameActivity extends AppCompatActivity {
     private void finishTurn(boolean success) {
         isUserTurn = false;
 
-        if (success) {
-            int nextIndex = currentPlayerIndex + 1;
-            boolean newRound = false;
-
-            if (nextIndex >= activePlayers.size()) {
-                nextIndex = 0;
-                newRound = true;
-            }
-
-            updateFirestoreTurn(nextIndex, newRound);
-
-        } else {
+        if (!success) {
             eliminateMyself();
+            return;
         }
+
+        int currentIndex = activePlayers.indexOf(currentTurnUid);
+        int nextIndex = (currentIndex + 1) % activePlayers.size();
+        boolean newRound = nextIndex == 0;
+
+        String nextUid = activePlayers.get(nextIndex);
+
+        updateFirestoreTurn(nextUid, newRound);
     }
 
-    private void updateFirestoreTurn(int nextIndex, boolean isNewRound) {
+    private void updateFirestoreTurn(String nextUid, boolean newRound) {
         List<Integer> newSequence = new ArrayList<>(sequence);
 
         if (buttonsUnlocked > 0) {
@@ -239,37 +323,39 @@ public class GameActivity extends AppCompatActivity {
         }
 
         int newUnlocked = buttonsUnlocked;
-        if (isNewRound && buttonsUnlocked < 8) {
+        if (newRound && buttonsUnlocked < 8) {
             newUnlocked++;
         }
 
-        if (isNewRound) {
-            db.collection("games").document(gameId)
-                    .update("currentPlayerIndex", 0,
-                            "sequence", newSequence,
-                            "buttonsUnlocked", newUnlocked);
-        } else {
-            db.collection("games").document(gameId)
-                    .update("currentPlayerIndex", nextIndex,
-                            "sequence", newSequence);
-        }
+        db.collection("games").document(gameId)
+                .update(
+                        "currentTurnUid", newRound ? activePlayers.get(0) : nextUid,
+                        "sequence", newSequence,
+                        "buttonsUnlocked", newUnlocked
+                );
     }
 
     private void eliminateMyself() {
-        activePlayers.remove((Integer)(myPlayerIndex + 1));
 
-        int nextIndex = currentPlayerIndex;
-        if (nextIndex >= activePlayers.size()) nextIndex = 0;
+        if (leaveHandled) return;
+        leaveHandled = true;
 
-        if (activePlayers.size() == 1) {
-            Toast.makeText(this, getString(R.string.game_over), Toast.LENGTH_LONG).show();
-        }
+        activePlayers.remove(myUid);
 
         db.collection("games").document(gameId)
-                .update("activePlayerIds", activePlayers,
-                        "currentPlayerIndex", nextIndex);
+                .update(
+                        "players." + myUid + ".state", "ELIMINATED",
+                        "turnOrder", activePlayers,
+                        "currentTurnUid", activePlayers.isEmpty() ? null : activePlayers.get(0)
+                );
+    }
 
-        binding.tvPlayerTurn.setText(R.string.eliminated);
-        binding.tvPlayerTurn.setVisibility(View.VISIBLE);
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (gameListener != null) {
+            gameListener.remove();
+            gameListener = null;
+        }
     }
 }

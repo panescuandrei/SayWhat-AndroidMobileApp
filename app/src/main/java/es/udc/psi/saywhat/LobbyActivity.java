@@ -10,15 +10,26 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 
+import org.w3c.dom.Document;
+
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Random;
 
 import es.udc.psi.saywhat.databinding.ActivityLobbyBinding;
 import es.udc.psi.saywhat.game.Game;
@@ -29,10 +40,15 @@ public class LobbyActivity extends AppCompatActivity {
     private FirebaseFirestore db;
     private ListenerRegistration gameListener;
     private String gameId;
-    private String localUserId;
+    private String myUid;
+
+    private String DatabaseUid;
+    private Game currentGame;
     private boolean isHost = false;
     private boolean isFirstLoad = true;
-    private Game currentGame;
+    private boolean isMovingOutOfLobby = false;
+    private boolean isMovingToGame = false;
+    private ListenerRegistration lobbyListener;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,7 +69,7 @@ public class LobbyActivity extends AppCompatActivity {
         isHost = getIntent().getBooleanExtra("is_host", false);
 
         SharedPreferences prefs = getSharedPreferences(FourthActivity.PREFS_NAME, Context.MODE_PRIVATE);
-        localUserId = prefs.getString("local_user_id", "");
+        myUid = prefs.getString("local_user_id", "");
 
         binding.tvGameCode.setText(gameId);
 
@@ -66,7 +82,97 @@ public class LobbyActivity extends AppCompatActivity {
         }
 
         setupStartButton();
+        reactivateIfRejoining();
         listenForUpdates();
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+
+        getOnBackPressedDispatcher().addCallback(this,
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        showLeaveConfirmationDialog();
+                    }
+                });
+    }
+
+    public void showLeaveConfirmationDialog(){
+        new AlertDialog.Builder(this).setTitle(R.string.leaving_lobby_title).
+                setMessage(R.string.leaving_lobby_message).
+                setPositiveButton(R.string.yes_text, (dialog, which) -> {
+                    dialog.dismiss();
+                    leaveLobbyHandle();
+                }).setNegativeButton(R.string.no_text, (dialog, which) -> {
+                    dialog.dismiss();
+                }).setCancelable(true).show();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        showLeaveConfirmationDialog();
+        return true;
+    }
+
+    private void leaveLobbyHandle(){
+        if(isMovingOutOfLobby){
+            finish();
+            return;
+        }
+
+        isMovingOutOfLobby = true;
+
+        if(gameId == null || myUid == null){
+            finish();
+            return;
+        }
+
+        db.runTransaction(transaction -> {
+            DocumentReference reference = db.collection("games")
+                    .document(gameId);
+            DocumentSnapshot snapshot = transaction.get(reference);
+
+            if(!snapshot.exists()) return null;
+
+            String hostId = snapshot.getString("hostId");
+            String status = snapshot.getString("status");
+
+            if("ENDED".equals(status)) return null;
+
+            boolean isThisHost = (hostId != null && hostId.equals(myUid));
+
+            if(isThisHost){
+                transaction.update(reference,
+                        "status", "ENDED",
+                        "endedAt", com.google.firebase.firestore.FieldValue.serverTimestamp()
+                );
+
+                return null;
+            }
+
+            @SuppressWarnings("unchecked")
+            java.util.List<String> turnOrder = (java.util.List<String>) snapshot.get("turnOrder");
+            String currentTurnUid = snapshot.getString("currentTurnUid");
+
+            if(turnOrder == null) turnOrder = new ArrayList<>();
+            turnOrder.remove(myUid);
+
+            Map<String, Object> updates = new HashMap<>();
+            updates.put("players." + myUid + ".state", "ELIMINATED");
+            updates.put("turnOrder", turnOrder);
+
+            if(myUid.equals(currentTurnUid)){
+                String next = turnOrder.isEmpty() ? null : turnOrder.get(0);
+                updates.put("currentTurnUid", next);
+            }
+
+            if("PLAYING".equals(status) && turnOrder.size() <= 1){
+                updates.put("status", "ENDED");
+                updates.put("endedAt", com.google.firebase.firestore.FieldValue.serverTimestamp()
+                );
+            }
+
+            transaction.update(reference, updates);
+            return null;
+        }).addOnCompleteListener(task -> finish());
     }
 
     private void setupStartButton() {
@@ -85,7 +191,7 @@ public class LobbyActivity extends AppCompatActivity {
     }
 
     private void listenForUpdates() {
-        gameListener = db.collection("games").document(gameId)
+        lobbyListener = db.collection("games").document(gameId)
                 .addSnapshotListener((snapshot, e) -> {
                     if (e != null) {
                         Toast.makeText(this, R.string.error_loading_game, Toast.LENGTH_SHORT).show();
@@ -95,15 +201,11 @@ public class LobbyActivity extends AppCompatActivity {
                     if (snapshot != null && snapshot.exists()) {
                         Game game = snapshot.toObject(Game.class);
                         if (game != null) {
-                            if (isFirstLoad) {
-                                if ("PLAYING".equals(game.getStatus())) {
-                                    Toast.makeText(this, R.string.game_already_in_progress, Toast.LENGTH_LONG).show();
-                                    finish();
-                                    return;
-                                }
-                                isFirstLoad = false;
-                            }
                             updateUI(game);
+
+                            if (!isHost && "PLAYING".equals(game.getStatus())) {
+                                navigateToGame();
+                            }
                         }
                     }
                 });
@@ -112,59 +214,123 @@ public class LobbyActivity extends AppCompatActivity {
     private void updateUI(Game game) {
         this.currentGame = game;
 
-        List<String> names = game.getPlayerNames();
-        StringBuilder sb = new StringBuilder();
-        for (String name : names) {
-            sb.append(name).append("\n");
-        }
-        binding.tvPlayerList.setText(sb.toString());
+        Map<String, Game.PlayerInfo> players = game.getPlayers();
+        List<String> turnOrder = game.getTurnOrder();
 
-        if (isHost) {
-            if (names.size() >= 2) {
-                binding.btnStart.setEnabled(true);
-                binding.btnStart.setAlpha(1.0f);
-            } else {
-                binding.btnStart.setEnabled(false);
-                binding.btnStart.setAlpha(0.5f);
+        StringBuilder sb = new StringBuilder();
+
+        if(turnOrder != null && players != null){
+            for (String uid : turnOrder) {
+                Game.PlayerInfo info = players.get(uid);
+                if(info != null && info.getName() != null){
+                    sb.append(info.getName()).append("\n");
+                } else {
+                    sb.append("Player");
+                }
             }
         }
 
-        if (!isHost && "PLAYING".equals(game.getStatus())) {
-            navigateToGame(names.size());
+        binding.tvPlayerList.setText(sb.toString());
+
+        int playerCount = (turnOrder != null) ? turnOrder.size() : 0;
+
+        if (isHost) {
+            boolean canStart = playerCount >=2;
+            binding.btnStart.setEnabled(canStart);
+            binding.btnStart.setAlpha(canStart ? 1.0f : 0.5f);
+
         }
     }
 
     private void startGame() {
+
+        if(currentGame == null){
+            return;
+        }
+
+        if(currentGame.getTurnOrder() == null || currentGame.getTurnOrder().size() < 2){
+            Toast.makeText(this, R.string.wait_more_players, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!isHost) {
+            return;
+        }
+
+        String firstUid = currentGame.getTurnOrder().get(0);
+
+        ArrayList<Integer> sequence = new ArrayList<>();
+        sequence.add(new Random().nextInt(4));
+
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("status", "PLAYING");
+        updates.put("currentTurnUid", firstUid);
+        updates.put("sequence", sequence);
+        updates.put("buttonsUnlocked", 4);
+
         db.collection("games").document(gameId)
-                .update("status", "PLAYING")
-                .addOnSuccessListener(aVoid -> {
-                    navigateToGame(currentGame.getPlayerNames().size());
+                .update(updates)
+                .addOnSuccessListener(v -> {
                     Toast.makeText(this, R.string.starting, Toast.LENGTH_SHORT).show();
+                    navigateToGame();
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, R.string.error_creating_game, Toast.LENGTH_SHORT).show();
                 });
     }
 
-    private void navigateToGame(int playerCount) {
+    private void navigateToGame() {
         if (isFinishing()) return;
-
-        String myId = getSharedPreferences("GameSettings", MODE_PRIVATE).getString("local_user_id", null);
-        List<String> validIds = currentGame != null ? currentGame.getPlayerIds() : null;
-
-        int myIndex = -1;
-        if (validIds != null && myId != null) {
-            myIndex = validIds.indexOf(myId);
-        }
-
-        if (myIndex == -1 && isHost) {
-            myIndex = 0;
-        }
-
         Intent intent = new Intent(LobbyActivity.this, GameActivity.class);
-        intent.putExtra("PLAYER_COUNT", playerCount);
         intent.putExtra("GAME_ID", gameId);
-        intent.putExtra("MY_PLAYER_INDEX", myIndex);
-
         startActivity(intent);
+        isMovingToGame = true;
         finish();
+    }
+
+    private void reactivateIfRejoining(){
+        if(gameId == null || gameId.isEmpty() || myUid == null || myUid.isEmpty()) return;
+
+        db.runTransaction(transaction -> {
+           DocumentReference reference = db.collection("games")
+                   .document(gameId);
+           DocumentSnapshot snapshot = transaction.get(reference);
+
+           if(!snapshot.exists()) return null;
+
+           String status = snapshot.getString("status");
+           if("ENDED".equals(status) || "PLAYING".equals(status)) return null;
+
+           Object stateObj = snapshot.get("players." + myUid + ".state");
+
+           String state = (stateObj instanceof String) ? (String) stateObj : null;
+
+           Map<String, Object> updates = new HashMap<>();
+
+           if("ELIMINATED".equals(state)){
+               updates.put("players." + myUid + ".state", "ACTIVE");
+           }
+
+           @SuppressWarnings("unchecked")
+           List<String> turnOrder = (List<String>) snapshot.get("turnOrder");
+
+           if(turnOrder == null) turnOrder = new ArrayList<>();
+
+           if(!turnOrder.contains(myUid)){
+               turnOrder.add(myUid);
+               updates.put("turnOrder", turnOrder);
+           }
+
+           if(!updates.isEmpty()){
+               transaction.update(reference, updates);
+           }
+
+           return null;
+        }).addOnSuccessListener(v ->
+                android.util.Log.d("LobbyActivity", "reactivateIfRejoining: OK")
+        ).addOnFailureListener(e ->
+                android.util.Log.e("LobbyActivity", "reactivateIfRejoining: FAILED", e)
+        );
     }
 
     @Override
@@ -172,6 +338,15 @@ public class LobbyActivity extends AppCompatActivity {
         super.onDestroy();
         if (gameListener != null) {
             gameListener.remove();
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (lobbyListener != null) {
+            lobbyListener.remove();
+            lobbyListener = null;
         }
     }
 }

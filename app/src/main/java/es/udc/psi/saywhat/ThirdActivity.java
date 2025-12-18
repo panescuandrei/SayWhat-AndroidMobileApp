@@ -39,7 +39,7 @@ public class ThirdActivity extends AppCompatActivity {
 
         playerName = getIntent().getStringExtra("player_name");
         if (playerName != null && !playerName.isEmpty()) {
-            binding.tvWelcomePlayer.setText(getString(R.string.welcome) + playerName);
+            binding.tvWelcomePlayer.setText(String.format("%s%s", getString(R.string.welcome), playerName));
         }
 
         SharedPreferences prefs = getSharedPreferences(FourthActivity.PREFS_NAME, Context.MODE_PRIVATE);
@@ -72,12 +72,14 @@ public class ThirdActivity extends AppCompatActivity {
         int randomCode = new Random().nextInt(9000) + 1000;
         String gameId = String.valueOf(randomCode);
 
-        Game newGame = new Game(
-                gameId,
-                localUserId,
-                Arrays.asList(playerName),
-                Arrays.asList(localUserId)
-        );
+        Game newGame = new Game(gameId, localUserId);
+        newGame.setStatus("WAITING");
+
+        Game.PlayerInfo hostInfo = new Game.PlayerInfo(playerName, "ACTIVE", System.currentTimeMillis());
+        newGame.getPlayers().put(localUserId,hostInfo);
+
+        newGame.getTurnOrder().add(localUserId);
+        newGame.setCurrentTurnUid(localUserId);
 
         db.collection("games").document(gameId)
                 .set(newGame)

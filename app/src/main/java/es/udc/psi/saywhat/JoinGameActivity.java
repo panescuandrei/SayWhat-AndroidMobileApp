@@ -16,6 +16,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import es.udc.psi.saywhat.databinding.ActivityJoinGameBinding;
+import es.udc.psi.saywhat.game.Game;
 
 public class JoinGameActivity extends AppCompatActivity {
 
@@ -56,24 +57,50 @@ public class JoinGameActivity extends AppCompatActivity {
     private void joinGame(String gameId) {
         db.collection("games").document(gameId).get()
                 .addOnSuccessListener(documentSnapshot -> {
-                    if (documentSnapshot.exists()) {
-                        db.collection("games").document(gameId)
-                                .update(
-                                        "playerNames", FieldValue.arrayUnion(playerName),
-                                        "playerIds", FieldValue.arrayUnion(localUserId)
-                                )
-                                .addOnSuccessListener(aVoid -> {
-                                    Intent intent = new Intent(this, LobbyActivity.class);
-                                    intent.putExtra("game_id", gameId);
-                                    intent.putExtra("is_host", false);
-                                    startActivity(intent);
-                                    finish();
-                                })
-                                .addOnFailureListener(e -> Toast.makeText(this, R.string.failed_to_join, Toast.LENGTH_SHORT).show());
-                    } else {
+                    if (!documentSnapshot.exists()) {
                         Toast.makeText(this, R.string.game_not_found, Toast.LENGTH_SHORT).show();
+                        return;
                     }
-                })
-                .addOnFailureListener(e -> Toast.makeText(this, R.string.network_error, Toast.LENGTH_SHORT).show());
+
+                    Game game = documentSnapshot.toObject(Game.class);
+
+                    if(game == null){
+                        Toast.makeText(this, R.string.network_error, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    // If they're already in game, just go lobby
+                    if(game.getPlayers()!=null && game.getPlayers().containsKey(localUserId)){
+                        Intent intent = new Intent(this, LobbyActivity.class);
+                        intent.putExtra("game_id", gameId);
+                        intent.putExtra("is_host", false);
+                        startActivity(intent);
+                        finish();
+                        return;
+                    }
+
+                    if("PLAYING".equals(game.getStatus())){
+                        Toast.makeText(this, R.string.failed_to_join, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    Game.PlayerInfo info = new Game.PlayerInfo(playerName, "ACTIVE", System.currentTimeMillis());
+
+                    db.collection("games").document(gameId)
+                            .update(
+                                    "players." + localUserId, info,
+                                    "turnOrder", FieldValue.arrayUnion(localUserId)
+                            )
+                            .addOnSuccessListener(aVoid -> {
+                                Intent intent = new Intent(this, LobbyActivity.class);
+                                intent.putExtra("game_id", gameId);
+                                intent.putExtra("is_host", false);
+                                startActivity(intent);
+                                finish();
+                            }).addOnFailureListener(e ->
+                                    Toast.makeText(this, R.string.failed_to_join, Toast.LENGTH_SHORT).show()
+                            );
+            }).addOnFailureListener(e ->
+            Toast.makeText(this, R.string.network_error, Toast.LENGTH_SHORT).show()
+        );
     }
 }
