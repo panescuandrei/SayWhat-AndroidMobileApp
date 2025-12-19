@@ -1,4 +1,4 @@
-package es.udc.psi.saywhat;
+package es.udc.psi.saywhat.Multiplayer;
 
 import android.content.Context;
 import android.content.Intent;
@@ -22,15 +22,14 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 
-import org.w3c.dom.Document;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Random;
 
+import es.udc.psi.saywhat.FourthActivity;
+import es.udc.psi.saywhat.R;
 import es.udc.psi.saywhat.databinding.ActivityLobbyBinding;
 import es.udc.psi.saywhat.game.Game;
 

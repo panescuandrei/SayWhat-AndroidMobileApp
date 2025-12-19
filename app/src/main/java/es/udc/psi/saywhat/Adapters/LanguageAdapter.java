@@ -1,4 +1,4 @@
-package es.udc.psi.saywhat;
+package es.udc.psi.saywhat.Adapters;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -10,6 +10,9 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
+import es.udc.psi.saywhat.R;
+
 public class LanguageAdapter extends ArrayAdapter<String> {
 
     private final String[] languageNames;

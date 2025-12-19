@@ -1,4 +1,4 @@
-package es.udc.psi.saywhat;
+package es.udc.psi.saywhat.Singleplayer;
 
 import android.os.Bundle;
 import android.widget.Toast;
@@ -16,6 +16,8 @@ import com.google.firebase.firestore.Query;
 import java.util.ArrayList;
 import java.util.List;
 
+import es.udc.psi.saywhat.Adapters.LeaderboardAdapter;
+import es.udc.psi.saywhat.R;
 import es.udc.psi.saywhat.databinding.ActivityLeaderboardBinding;
 import es.udc.psi.saywhat.user.User;
 

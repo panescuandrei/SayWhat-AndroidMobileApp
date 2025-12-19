@@ -1,4 +1,4 @@
-package es.udc.psi.saywhat;
+package es.udc.psi.saywhat.Multiplayer;
 
 import android.content.Context;
 import android.content.Intent;
@@ -12,11 +12,12 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import java.util.Arrays;
 import java.util.Random;
 
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import es.udc.psi.saywhat.FourthActivity;
+import es.udc.psi.saywhat.R;
 import es.udc.psi.saywhat.databinding.ActivityThirdBinding;
 import es.udc.psi.saywhat.game.Game;
 

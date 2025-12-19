@@ -11,25 +11,25 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SayWhat">
         <activity
-            android:name=".LeaderboardActivity"
+            android:name=".Singleplayer.LeaderboardActivity"
             android:exported="false" />
         <activity
-            android:name=".GameActivity"
+            android:name=".Multiplayer.GameActivity"
             android:exported="false" />
         <activity
-            android:name=".JoinGameActivity"
+            android:name=".Multiplayer.JoinGameActivity"
             android:exported="false" />
         <activity
-            android:name=".LobbyActivity"
+            android:name=".Multiplayer.LobbyActivity"
             android:exported="false" />
         <activity
             android:name=".FourthActivity"
             android:exported="false" />
         <activity
-            android:name=".ThirdActivity"
+            android:name=".Multiplayer.ThirdActivity"
             android:exported="false" />
         <activity
-            android:name=".SecondActivity"
+            android:name=".Singleplayer.SecondActivity"
             android:exported="false" />
         <activity
             android:name=".MainActivity"

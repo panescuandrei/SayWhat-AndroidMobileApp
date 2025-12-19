@@ -1,4 +1,4 @@
-package es.udc.psi.saywhat;
+package es.udc.psi.saywhat.Multiplayer;
 
 import android.content.Context;
 import android.content.Intent;
@@ -15,6 +15,8 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import es.udc.psi.saywhat.FourthActivity;
+import es.udc.psi.saywhat.R;
 import es.udc.psi.saywhat.databinding.ActivityJoinGameBinding;
 import es.udc.psi.saywhat.game.Game;
 

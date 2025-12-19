@@ -8,7 +8,7 @@
     android:orientation="vertical"
     android:background="@color/black"
     android:padding="16dp"
-    tools:context=".LeaderboardActivity">
+    tools:context=".Singleplayer.LeaderboardActivity">
 
     <TextView
         android:layout_width="match_parent"

@@ -1,4 +1,4 @@
-package es.udc.psi.saywhat;
+package es.udc.psi.saywhat.Multiplayer;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -11,17 +11,16 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+import es.udc.psi.saywhat.R;
+import es.udc.psi.saywhat.Singleplayer.LeaderboardActivity;
 import es.udc.psi.saywhat.databinding.ActivityGameBinding;
 import es.udc.psi.saywhat.game.Game;
 

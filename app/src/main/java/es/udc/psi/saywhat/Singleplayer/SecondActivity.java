@@ -1,4 +1,4 @@
-package es.udc.psi.saywhat;
+package es.udc.psi.saywhat.Singleplayer;
 
 import android.content.Context;
 import android.content.Intent;
@@ -25,6 +25,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
+import es.udc.psi.saywhat.FourthActivity;
+import es.udc.psi.saywhat.R;
 import es.udc.psi.saywhat.databinding.ActivitySecondBinding;
 import es.udc.psi.saywhat.user.User;
 

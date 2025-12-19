@@ -1,4 +1,4 @@
-package es.udc.psi.saywhat;
+package es.udc.psi.saywhat.Adapters;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;

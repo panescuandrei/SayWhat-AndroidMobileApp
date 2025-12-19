@@ -20,6 +20,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.Locale;
 
+import es.udc.psi.saywhat.Adapters.LanguageAdapter;
 import es.udc.psi.saywhat.databinding.ActivityFourthBinding;
 import es.udc.psi.saywhat.user.User;
 

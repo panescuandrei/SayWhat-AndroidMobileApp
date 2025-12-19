@@ -20,6 +20,8 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.*;
 
+import es.udc.psi.saywhat.Multiplayer.ThirdActivity;
+import es.udc.psi.saywhat.Singleplayer.SecondActivity;
 import es.udc.psi.saywhat.databinding.ActivityMainBinding;
 import es.udc.psi.saywhat.user.User;
 
