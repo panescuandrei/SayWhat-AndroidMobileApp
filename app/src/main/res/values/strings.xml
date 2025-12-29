@@ -37,6 +37,7 @@
     <!-- Video / Language -->
     <!-- ========================= -->
     <string name="flag">Flag</string>
+    <string name="change_language">Change Language</string>
     <string name="language">Language</string>
 
     <!-- ========================= -->
@@ -185,7 +186,12 @@
     <string name="button_count">BUTTON_COUNT</string>
     <string name="_1">1</string>
     <string name="_scorevalue">100</string>
-    <string name="change_language">Change Language</string>
+
+    <string name="_4_buttons_classic">4 Buttons (Classic)</string>
+    <string name="_5_buttons">5 Buttons</string>
+    <string name="_6_buttons">6 Buttons</string>
+    <string name="_7_buttons">7 Buttons</string>
+    <string name="_8_buttons_extreme">8 Buttons (Extreme)</string>
 
 
 </resources>

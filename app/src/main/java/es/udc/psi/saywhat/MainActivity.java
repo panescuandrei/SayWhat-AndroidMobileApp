@@ -8,6 +8,7 @@ import android.content.res.Configuration;
 import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.widget.ImageView;
 
 import androidx.activity.EdgeToEdge;
@@ -102,6 +103,7 @@ public class MainActivity extends AppCompatActivity {
 
         //buttons
         setupButtonListeners();
+        setupDifficultyCard();
 
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
     }
@@ -191,6 +193,62 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void setupDifficultyCard() {
+
+        String[] diffNames = getResources().getStringArray(R.array.difficulty_levels);
+
+        if (diffNames.length >= 5) {
+            binding.btnDiff4.setText(diffNames[0]);
+            binding.btnDiff5.setText(diffNames[1]);
+            binding.btnDiff6.setText(diffNames[2]);
+            binding.btnDiff7.setText(diffNames[3]);
+            binding.btnDiff8.setText(diffNames[4]);
+        }
+
+        View.OnClickListener diffClickListener = v -> {
+
+            if (clickPlayer != null) clickPlayer.start();
+
+
+            int count = 4;
+            if (v == binding.btnDiff5) count = 5;
+            else if (v == binding.btnDiff6) count = 6;
+            else if (v == binding.btnDiff7) count = 7;
+            else if (v == binding.btnDiff8) count = 8;
+
+            int finalCount = count;
+
+            animateButton(v, () -> startGameWithDifficulty(finalCount));
+        };
+
+
+        binding.btnDiff4.setOnClickListener(diffClickListener);
+        binding.btnDiff5.setOnClickListener(diffClickListener);
+        binding.btnDiff6.setOnClickListener(diffClickListener);
+        binding.btnDiff7.setOnClickListener(diffClickListener);
+        binding.btnDiff8.setOnClickListener(diffClickListener);
+
+        binding.btnCloseDiff.setOnClickListener(v -> {
+            if (clickPlayer != null) clickPlayer.start();
+
+            animateButton(v, () -> binding.overlayDifficulty.setVisibility(View.GONE));
+        });
+
+        binding.overlayDifficulty.setOnClickListener(v -> {
+            binding.overlayDifficulty.setVisibility(View.GONE);
+        });
+    }
+
+    private void startGameWithDifficulty(int buttonCount) {
+
+        Intent intent = new Intent(MainActivity.this, SecondActivity.class);
+        intent.putExtra(getString(R.string.button_count), buttonCount);
+
+        startActivity(intent);
+
+        binding.overlayDifficulty.setVisibility(View.GONE);
+    }
+
     //buttons
     private void setupButtonListeners() {
         binding.buttonSingleplayer.setOnClickListener(v -> {
@@ -201,8 +259,10 @@ public class MainActivity extends AppCompatActivity {
             }
 
             animateButton(v, () -> {
-                Intent intent = new Intent(MainActivity.this, SecondActivity.class);
-                startActivity(intent);
+                binding.overlayDifficulty.setVisibility(View.VISIBLE);
+
+                binding.overlayDifficulty.setAlpha(0f);
+                binding.overlayDifficulty.animate().alpha(1f).setDuration(200).start();
             });
 
         });
@@ -257,30 +317,6 @@ public class MainActivity extends AppCompatActivity {
 
             });
         });
-
-        binding.buttonSingleplayer.setOnClickListener(v -> {
-            if (clickPlayer != null) {
-                clickPlayer.start();
-            }
-
-            animateButton(v, () -> {
-
-                int[] buttonCounts = {4, 5, 6, 7, 8};
-
-                AlertDialog.Builder builder = new AlertDialog.Builder(this);
-                builder.setTitle(R.string.select_difficulty_title);
-
-                builder.setItems(R.array.difficulty_levels, (dialog, which) -> {
-                    int selectedButtons = buttonCounts[which];
-
-                    Intent intent = new Intent(MainActivity.this, SecondActivity.class);
-                    intent.putExtra(getString(R.string.button_count), selectedButtons);
-                    startActivity(intent);
-                });
-                builder.show();
-            });
-        });
-
 
     }
 

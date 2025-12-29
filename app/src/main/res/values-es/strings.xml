@@ -37,6 +37,7 @@
     <!-- Video / Language -->
     <!-- ========================= -->
     <string name="flag">Bandera</string>
+    <string name="change_language">Cambiar Idioma</string>
     <string name="language">Idioma</string>
 
 
@@ -186,6 +187,5 @@
     <string name="button_count">BUTTON_COUNT</string>
     <string name="_1">1</string>
     <string name="_scorevalue">100</string>
-    <string name="change_language">Change Language</string>
 
 </resources>

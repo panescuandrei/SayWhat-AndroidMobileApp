@@ -37,6 +37,7 @@
     <!-- Video / Language -->
     <!-- ========================= -->
     <string name="flag">Steag</string>
+    <string name="change_language">Schimbă Limba</string>
     <string name="language">Limbă</string>
 
     <!-- ========================= -->
@@ -185,6 +186,5 @@
     <string name="button_count">BUTTON_COUNT</string>
     <string name="_1">1</string>
     <string name="_scorevalue">100</string>
-    <string name="change_language">Change Language</string>
 
 </resources>
