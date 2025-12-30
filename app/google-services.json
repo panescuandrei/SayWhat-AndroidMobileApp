@@ -12,7 +12,20 @@
           "package_name": "es.udc.psi.saywhat"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "20606094524-snp75k6gro59c5n0b25ak5db61dfu3jn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "es.udc.psi.saywhat",
+            "certificate_hash": "458b45ecea4108969647b647a76dd965087ccedc"
+          }
+        },
+        {
+          "client_id": "20606094524-5dk9sjnu04ut5pbrj7hl194o95826f8e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBodEX_wX8oeNzIyfXafNES_RvfMN1y8wE"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "20606094524-5dk9sjnu04ut5pbrj7hl194o95826f8e.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

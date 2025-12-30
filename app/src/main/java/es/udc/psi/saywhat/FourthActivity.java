@@ -5,19 +5,32 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.SeekBar;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.firebase.ui.auth.AuthUI;
+import com.firebase.ui.auth.FirebaseAuthUIActivityResultContract;
+import com.firebase.ui.auth.IdpResponse;
+import com.firebase.ui.auth.data.model.FirebaseAuthUIAuthenticationResult;
+import com.google.android.gms.auth.api.Auth;
+import com.google.firebase.Firebase;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 import es.udc.psi.saywhat.Adapters.LanguageAdapter;
@@ -64,6 +77,20 @@ public class FourthActivity extends AppCompatActivity {
         setupAccountButton();
 
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+
+    }
+
+    private void startGoogleSignIn(){
+        List<AuthUI.IdpConfig> providers = Arrays.asList(
+                new AuthUI.IdpConfig.GoogleBuilder().build()
+        );
+
+        Intent intent = AuthUI.getInstance()
+                .createSignInIntentBuilder()
+                .setAvailableProviders(providers)
+                .build();
+
+        googleSignInLauncher.launch(intent);
     }
 
     @Override
@@ -184,9 +211,11 @@ public class FourthActivity extends AppCompatActivity {
         if(localUserId == null){
             binding.createAccountTv.setText(R.string.create_account);
             binding.createButton.setText(R.string.create_account);
+            binding.btnGoogleSignIn.setVisibility(View.VISIBLE);
         } else {
             binding.createAccountTv.setText(R.string.account_details_text);
             binding.createButton.setText(R.string.change_details_text);
+            binding.btnGoogleSignIn.setVisibility(View.GONE);
 
             db.collection("users")
                     .document(localUserId)
@@ -279,6 +308,8 @@ public class FourthActivity extends AppCompatActivity {
 
         binding.btnLogout.setOnClickListener(v -> {
 
+            FirebaseAuth.getInstance().signOut();
+
             sharedPrefs.edit().remove(KEY_LOCAL_USER_ID).apply();
             localUserId = null;
 
@@ -289,8 +320,105 @@ public class FourthActivity extends AppCompatActivity {
 
             binding.createAccountTv.setText(R.string.create_account);
             binding.createButton.setText(R.string.create_account);
+            binding.btnGoogleSignIn.setVisibility(View.VISIBLE);
 
             Toast.makeText(this, R.string.logged_out, Toast.LENGTH_SHORT).show();
         });
+
+        binding.btnGoogleSignIn.setOnClickListener(v -> startGoogleSignIn());
+    }
+
+    private final ActivityResultLauncher<Intent> googleSignInLauncher =
+            registerForActivityResult(
+                    new FirebaseAuthUIActivityResultContract(),
+                    this::onGoogleSignInResult
+            );
+
+    private void onGoogleSignInResult(FirebaseAuthUIAuthenticationResult result){
+
+        if(result.getResultCode() != RESULT_OK){
+                Toast.makeText(this, R.string.account_error, Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            FirebaseUser firebaseUser = FirebaseAuth.getInstance().getCurrentUser();
+            if(firebaseUser == null) return;
+
+            final String firebaseUid = firebaseUser.getUid();
+            final String email = firebaseUser.getEmail();
+            final String name = firebaseUser.getDisplayName()!= null ? firebaseUser.getDisplayName().trim() : "";
+
+            if(email == null){
+                Toast.makeText(this, R.string.account_error, Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            db.collection("users")
+                    .whereEqualTo("email", email.trim())
+                    .limit(1)
+                    .get()
+                    .addOnSuccessListener(query ->{
+                        if(!query.isEmpty()){
+                            String oldDocId = query.getDocuments().get(0).getId();
+                            User oldUser = query.getDocuments().get(0).toObject(User.class);
+
+                            if(oldUser == null){
+                                Toast.makeText(this, R.string.account_error, Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+
+                            oldUser.setUid(firebaseUid);
+
+                            if (!name.isEmpty()){
+                                oldUser.setName(name);
+                            }
+
+                            db.collection("users")
+                                .document(firebaseUid)
+                                .set(oldUser)
+                                .addOnSuccessListener(s->{
+                                    if(!oldDocId.equals(firebaseUid)){
+                                        db.collection("users")
+                                            .document(oldDocId)
+                                            .delete();
+                                    }
+
+                                    localUserId = firebaseUid;
+
+                                    sharedPrefs.edit().putString(KEY_LOCAL_USER_ID, localUserId).apply();
+
+                                    setupAccountUi();
+
+                                    Toast.makeText(this,
+                                            getString(R.string.welcome_back_options)
+                                    + " " + name, Toast.LENGTH_SHORT).show();
+                                })
+                                .addOnFailureListener(e->
+                                    Toast.makeText(this, R.string.account_saving_error, Toast.LENGTH_SHORT).show());
+
+                        } else {
+
+                            User newUser = new User(
+                                name,
+                                email.trim(),
+                                firebaseUid
+                            );
+                            db.collection("users")
+                                .document(firebaseUid)
+                                .set(newUser)
+                                .addOnSuccessListener( s ->{
+                                    localUserId = firebaseUid;
+                                    sharedPrefs.edit().putString(KEY_LOCAL_USER_ID,localUserId).apply();
+                                    setupAccountUi();
+                                    Toast.makeText(this,
+                                            R.string.details_saved, Toast.LENGTH_SHORT).show();
+                                })
+                                .addOnFailureListener(e->
+                                    Toast.makeText(this, R.string.account_saving_error, Toast.LENGTH_SHORT).show());
+                            }
+                        })
+                            .addOnFailureListener(e->
+                                Toast.makeText(this, R.string.account_error, Toast.LENGTH_SHORT).show());
     }
 }
+
