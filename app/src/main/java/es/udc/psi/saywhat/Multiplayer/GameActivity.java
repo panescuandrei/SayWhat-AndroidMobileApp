@@ -56,6 +56,9 @@ public class GameActivity extends AppCompatActivity {
     private Handler handler = new Handler();
     private Random random = new Random();
 
+    private List<String> previousActivePlayers = null;
+    private boolean isShowingEliminationMessage = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -68,9 +71,6 @@ public class GameActivity extends AppCompatActivity {
 
         android.content.SharedPreferences prefs = getSharedPreferences(FourthActivity.PREFS_NAME, android.content.Context.MODE_PRIVATE);
         myUid = prefs.getString("local_user_id", null);
-
-//        myUid = getSharedPreferences("GameSettings",MODE_PRIVATE)
-//                .getString("local_user_id", null);
 
         if (gameId == null) {
             Toast.makeText(this, "Error: missing game_id", Toast.LENGTH_LONG).show();
@@ -207,16 +207,50 @@ public class GameActivity extends AppCompatActivity {
         this.activePlayers = game.getTurnOrder();
 
         if (activePlayers == null) {
-            // Log error or wait for next snapshot
             return;
-        }// Safety Check: If activePlayers is null, don't crash, just wait or exit safely
+        }
 
+
+        //Notify what player was just eliminated
+        if (previousActivePlayers != null && activePlayers.size() < previousActivePlayers.size()) {
+
+            String eliminatedName = "Player";
+
+            for (String oldId : previousActivePlayers) {
+                if (!activePlayers.contains(oldId)) {
+                    eliminatedName = resolveName(oldId);
+                    break;
+                }
+            }
+
+            binding.tvPlayerCount.setText(eliminatedName + " Eliminated!");
+            isShowingEliminationMessage = true;
+
+            // Revert back after 2 seconds
+            new Handler().postDelayed(() -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    binding.tvPlayerCount.setText("Players remaining: " + activePlayers.size());
+                    isShowingEliminationMessage = false;
+                }
+            }, 2000);
+
+        }
+        else {
+            if (!isShowingEliminationMessage) {
+                binding.tvPlayerCount.setText("Players remaining: " + activePlayers.size());
+            }
+        }
+        previousActivePlayers = new ArrayList<>(activePlayers);
+
+
+        //show the player that (s)he is eliminated
         if (playersMap != null && playersMap.containsKey(myUid)) {
             Game.PlayerInfo myInfo = playersMap.get(myUid);
             if (myInfo != null && "ELIMINATED".equals(myInfo.getState())) {
                 binding.tvEliminatedMsg.setVisibility(View.VISIBLE);
             }
         }
+
 
         if ("ENDED".equals(status)
                 || activePlayers == null
@@ -369,6 +403,8 @@ public class GameActivity extends AppCompatActivity {
         if (leaveHandled) return;
         leaveHandled = true;
 
+        int myIndex = activePlayers.indexOf(myUid);
+
         activePlayers.remove(myUid);
 
         Map<String, Object> updates = new java.util.HashMap<>();
@@ -378,8 +414,33 @@ public class GameActivity extends AppCompatActivity {
         if (activePlayers.size() <= 1) {
             updates.put("status", "ENDED");
         } else {
-            String nextPlayer = activePlayers.isEmpty() ? null : activePlayers.get(0);
-            updates.put("currentTurnUid", nextPlayer);
+            String nextUid;
+            boolean newRound = false;
+
+            if (myIndex >= activePlayers.size()) {
+                // if the last player is eliminated, wrap around to the first player
+                nextUid = activePlayers.get(0);
+                newRound = true;
+            } else {
+                nextUid = activePlayers.get(myIndex);
+                newRound = false;
+            }
+
+            updates.put("currentTurnUid", nextUid);
+
+            // if the last player was eliminated => a new round starts
+            if (newRound) {
+                List<Integer> newSequence = new ArrayList<>(sequence);
+
+                if (buttonsUnlocked > 0) {
+                    newSequence.add(random.nextInt(buttonsUnlocked));
+                }
+                updates.put("sequence", newSequence);
+
+                if (buttonsUnlocked < 8) {
+                    updates.put("buttonsUnlocked", buttonsUnlocked + 1);
+                }
+            }
         }
 
         db.collection("games").document(gameId).update(updates);
