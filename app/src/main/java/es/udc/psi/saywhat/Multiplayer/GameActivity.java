@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+import es.udc.psi.saywhat.FourthActivity;
 import es.udc.psi.saywhat.R;
 import es.udc.psi.saywhat.Singleplayer.LeaderboardActivity;
 import es.udc.psi.saywhat.databinding.ActivityGameBinding;
@@ -63,17 +64,21 @@ public class GameActivity extends AppCompatActivity {
 
         db = FirebaseFirestore.getInstance();
 
-        gameId = getIntent().getStringExtra("GAME_ID");
+        gameId = getIntent().getStringExtra("game_id");
 
-        if(gameId == null){
+        android.content.SharedPreferences prefs = getSharedPreferences(FourthActivity.PREFS_NAME, android.content.Context.MODE_PRIVATE);
+        myUid = prefs.getString("local_user_id", null);
+
+//        myUid = getSharedPreferences("GameSettings",MODE_PRIVATE)
+//                .getString("local_user_id", null);
+
+        if (gameId == null) {
+            Toast.makeText(this, "Error: missing game_id", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
-
-        myUid = getSharedPreferences("GameSettings",MODE_PRIVATE)
-                .getString("local_user_id", null);
-
         if (myUid == null) {
+            Toast.makeText(this, "Error: missing user_id", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -184,13 +189,34 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void syncGameState(Game game) {
-        this.sequence = game.getSequence();
+        this.sequence = new ArrayList<>();
+
+        if (game.getSequence() != null) {
+            for (Object num : game.getSequence()) {
+                if (num instanceof Number) {
+                    this.sequence.add(((Number) num).intValue());
+                }
+            }
+        } // converting from LONG (Firestore default) to INTEGER
+
         this.buttonsUnlocked = game.getButtonsUnlocked();
         this.currentTurnUid = game.getCurrentTurnUid();
         this.status = game.getStatus();
 
         this.playersMap = game.getPlayers();
         this.activePlayers = game.getTurnOrder();
+
+        if (activePlayers == null) {
+            // Log error or wait for next snapshot
+            return;
+        }// Safety Check: If activePlayers is null, don't crash, just wait or exit safely
+
+        if (playersMap != null && playersMap.containsKey(myUid)) {
+            Game.PlayerInfo myInfo = playersMap.get(myUid);
+            if (myInfo != null && "ELIMINATED".equals(myInfo.getState())) {
+                binding.tvEliminatedMsg.setVisibility(View.VISIBLE);
+            }
+        }
 
         if ("ENDED".equals(status)
                 || activePlayers == null
@@ -238,7 +264,7 @@ public class GameActivity extends AppCompatActivity {
         handler.postDelayed(() -> {
             binding.tvPlayerTurn.setVisibility(View.GONE);
             playSequence();
-        }, 1500);
+        }, 1000);
     }
 
     private void playSequence() {
@@ -261,6 +287,10 @@ public class GameActivity extends AppCompatActivity {
                 getString(R.string.game_player_playing, name)
         );
         binding.tvPlayerTurn.setVisibility(View.VISIBLE);
+
+        handler.postDelayed(() -> {
+            binding.tvPlayerTurn.setVisibility(View.GONE);
+        }, 1000);
 
         isUserTurn = myUid.equals(currentTurnUid);
         currentInputIndex = 0;
@@ -341,12 +371,18 @@ public class GameActivity extends AppCompatActivity {
 
         activePlayers.remove(myUid);
 
-        db.collection("games").document(gameId)
-                .update(
-                        "players." + myUid + ".state", "ELIMINATED",
-                        "turnOrder", activePlayers,
-                        "currentTurnUid", activePlayers.isEmpty() ? null : activePlayers.get(0)
-                );
+        Map<String, Object> updates = new java.util.HashMap<>();
+        updates.put("players." + myUid + ".state", "ELIMINATED");
+        updates.put("turnOrder", activePlayers);
+
+        if (activePlayers.size() <= 1) {
+            updates.put("status", "ENDED");
+        } else {
+            String nextPlayer = activePlayers.isEmpty() ? null : activePlayers.get(0);
+            updates.put("currentTurnUid", nextPlayer);
+        }
+
+        db.collection("games").document(gameId).update(updates);
     }
 
     @Override

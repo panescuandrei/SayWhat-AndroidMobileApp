@@ -24,7 +24,6 @@
     <string name="no_text">Nu</string>
     <string name="retry_description">Reîncearcă</string>
     <string name="exit_to_main_menu">Ieșire la meniul principal</string>
-    <string name="start" translatable="false">START</string>
     <string name="join">Alătură-te</string>
 
     <!-- ========================= -->
@@ -146,6 +145,7 @@
     <string name="game_player_playing">Jucătorul %s joacă…</string>
     <string name="game_new_button_unlocked">A fost adăugat un buton nou!</string>
     <string name="game_player_eliminated">Jucătorul %s\nELIMINAT!</string>
+    <string name="eliminated_player">ELIMINAT!</string>
     <string name="game_player_wins">Jucătorul %s\nCÂȘTIGĂ!</string>
 
     <string name="eliminated">ELIMINAT</string>
@@ -174,17 +174,12 @@
     <!-- ========================= -->
     <!-- Non-translatable / UI Symbols -->
     <!-- ========================= -->
-    <string name="button1" translatable="false">⬤</string>
-    <string name="button2" translatable="false">⬤⬤</string>
-    <string name="button3" translatable="false">⬤\n⬤⬤</string>
-    <string name="button4" translatable="false">⬤⬤\n⬤⬤</string>
-    <string name="button5" translatable="false">⬤⬤\n⬤⬤⬤</string>
-    <string name="button6" translatable="false">⬤⬤⬤\n⬤⬤⬤</string>
-    <string name="button7" translatable="false">⬤⬤⬤\n⬤⬤⬤⬤</string>
-    <string name="button8" translatable="false">⬤⬤⬤⬤\n⬤⬤⬤⬤</string>
 
     <string name="button_count">BUTTON_COUNT</string>
-    <string name="_1">1</string>
-    <string name="_scorevalue">100</string>
+    <string name="_4_buttons_classic">4 butoane (Clasic)</string>
+    <string name="_5_buttons">5 butoane</string>
+    <string name="_6_buttons">6 butoane</string>
+    <string name="_7_buttons">7 butoane</string>
+    <string name="_8_buttons_extreme">8 butoane (Extrem)</string>
 
 </resources>

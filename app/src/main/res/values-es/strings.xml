@@ -24,7 +24,6 @@
     <string name="no_text">No</string>
     <string name="retry_description">Reintentar</string>
     <string name="exit_to_main_menu">Salir al menú principal</string>
-    <string name="start" translatable="false">START</string>
     <string name="join">Unirse</string>
 
     <!-- ========================= -->
@@ -175,17 +174,7 @@
     <!-- ========================= -->
     <!-- Non-translatable / UI Symbols -->
     <!-- ========================= -->
-    <string name="button1" translatable="false">⬤</string>
-    <string name="button2" translatable="false">⬤⬤</string>
-    <string name="button3" translatable="false">⬤\n⬤⬤</string>
-    <string name="button4" translatable="false">⬤⬤\n⬤⬤</string>
-    <string name="button5" translatable="false">⬤⬤\n⬤⬤⬤</string>
-    <string name="button6" translatable="false">⬤⬤⬤\n⬤⬤⬤</string>
-    <string name="button7" translatable="false">⬤⬤⬤\n⬤⬤⬤⬤</string>
-    <string name="button8" translatable="false">⬤⬤⬤⬤\n⬤⬤⬤⬤</string>
 
     <string name="button_count">BUTTON_COUNT</string>
-    <string name="_1">1</string>
-    <string name="_scorevalue">100</string>
 
 </resources>

@@ -46,6 +46,7 @@ public class LobbyActivity extends AppCompatActivity {
     private boolean isHost = false;
     private boolean isFirstLoad = true;
     private boolean isMovingOutOfLobby = false;
+    private boolean isGameStarting = false;
     private boolean isMovingToGame = false;
     private ListenerRegistration lobbyListener;
 
@@ -112,7 +113,7 @@ public class LobbyActivity extends AppCompatActivity {
     }
 
     private void leaveLobbyHandle(){
-        if(isMovingOutOfLobby){
+        if(isMovingOutOfLobby || isMovingToGame || isGameStarting){
             finish();
             return;
         }
@@ -243,11 +244,7 @@ public class LobbyActivity extends AppCompatActivity {
 
     private void startGame() {
 
-        if(currentGame == null){
-            return;
-        }
-
-        if(currentGame.getTurnOrder() == null || currentGame.getTurnOrder().size() < 2){
+        if(currentGame == null || currentGame.getTurnOrder() == null || currentGame.getTurnOrder().size() < 2){
             Toast.makeText(this, R.string.wait_more_players, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -255,6 +252,9 @@ public class LobbyActivity extends AppCompatActivity {
         if (!isHost) {
             return;
         }
+
+        isGameStarting = true;
+        binding.btnStart.setEnabled(false);
 
         String firstUid = currentGame.getTurnOrder().get(0);
 
@@ -274,14 +274,19 @@ public class LobbyActivity extends AppCompatActivity {
                     navigateToGame();
                 })
                 .addOnFailureListener(e -> {
+                    isGameStarting = false;
+                    binding.btnStart.setEnabled(true);
                     Toast.makeText(this, R.string.error_creating_game, Toast.LENGTH_SHORT).show();
                 });
     }
 
     private void navigateToGame() {
         if (isFinishing()) return;
+
+        isMovingToGame = true;
+
         Intent intent = new Intent(LobbyActivity.this, GameActivity.class);
-        intent.putExtra("GAME_ID", gameId);
+        intent.putExtra("game_id", gameId);
         startActivity(intent);
         isMovingToGame = true;
         finish();
@@ -335,8 +340,9 @@ public class LobbyActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (gameListener != null) {
-            gameListener.remove();
+        if (lobbyListener != null) {
+            lobbyListener.remove();
+            lobbyListener = null;
         }
     }
 

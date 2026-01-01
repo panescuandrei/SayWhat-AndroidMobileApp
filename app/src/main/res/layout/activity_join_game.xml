@@ -30,7 +30,8 @@
         android:backgroundTint="@color/white"
         android:textColor="@color/white"
         android:gravity="center"
-        android:inputType="textCapCharacters"
+        android:inputType="number"
+        android:maxLength="4"
         android:hint="XXXX"
         android:textColorHint="#80FFFFFF"
         android:textSize="60sp"/>

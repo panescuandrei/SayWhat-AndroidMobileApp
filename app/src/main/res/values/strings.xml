@@ -146,6 +146,7 @@
     <string name="game_player_playing">Player %s playing…</string>
     <string name="game_new_button_unlocked">A new button was added!</string>
     <string name="game_player_eliminated">Player %s\nELIMINATED!</string>
+    <string name="eliminated_player">ELIMINATED!</string>
     <string name="game_player_wins">Player %s\nWINS!</string>
 
     <string name="eliminated">ELIMINATED</string>
@@ -184,14 +185,15 @@
     <string name="button8" translatable="false">⬤⬤⬤⬤\n⬤⬤⬤⬤</string>
 
     <string name="button_count">BUTTON_COUNT</string>
-    <string name="_1">1</string>
-    <string name="_scorevalue">100</string>
+    <string name="_1" translatable="false">1</string>
+    <string name="_scorevalue" translatable="false">100</string>
 
     <string name="_4_buttons_classic">4 Buttons (Classic)</string>
     <string name="_5_buttons">5 Buttons</string>
     <string name="_6_buttons">6 Buttons</string>
     <string name="_7_buttons">7 Buttons</string>
     <string name="_8_buttons_extreme">8 Buttons (Extreme)</string>
+
 
 
 </resources>
