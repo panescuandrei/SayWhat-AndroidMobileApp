@@ -132,21 +132,6 @@ public class GameOverActivity extends AppCompatActivity {
                 });
     }
 
-    private void loadGameResults() {
-        db.collection("games").document(gameId).get()
-                .addOnSuccessListener(snapshot -> {
-                    if (snapshot.exists()) {
-                        Game game = snapshot.toObject(Game.class);
-                        if (game != null) {
-                            processGameResults(game);
-                        }
-                    }
-                })
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "Error loading results", Toast.LENGTH_SHORT).show()
-                );
-    }
-
     private void listenForGameRestart() {
         statusListener = db.collection("games").document(gameId)
                 .addSnapshotListener((snapshot, e) -> {

@@ -21,7 +21,6 @@ import java.util.Random;
 
 import es.udc.psi.saywhat.FourthActivity;
 import es.udc.psi.saywhat.R;
-import es.udc.psi.saywhat.Singleplayer.LeaderboardActivity;
 import es.udc.psi.saywhat.databinding.ActivityGameBinding;
 import es.udc.psi.saywhat.game.Game;
 
@@ -37,8 +36,6 @@ public class GameActivity extends AppCompatActivity {
     private String myUid;
     private String status;
     private String lastTurnUid = null;
-
-    private boolean isHost = false;
 
     // local GameState (from db)
     private Map<String, Game.PlayerInfo> playersMap;
