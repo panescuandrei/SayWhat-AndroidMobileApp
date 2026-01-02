@@ -15,6 +15,7 @@ public class Game {
     private List<Integer> sequence = new ArrayList<>();
     private int buttonsUnlocked = 4;
     private long lastUpdateTimestamp = 0;
+    private static long eliminationTime;
 
     public Game() {     }
 
@@ -28,6 +29,7 @@ public class Game {
         private String name;
         private String state;
         private long joinedAt;
+        private long eliminationTime;
 
         public PlayerInfo(){    }
 
@@ -55,6 +57,9 @@ public class Game {
         public void setState(String state) {
             this.state = state;
         }
+
+        public long getEliminationTime() { return eliminationTime; }
+        public void setEliminationTime(long eliminationTime) { this.eliminationTime = eliminationTime; }
     }
 
     public String getHostId(){ return hostId; }
@@ -88,8 +93,9 @@ public class Game {
 //    public void setCurrentPlayerIndex(int currentPlayerIndex) { this.currentPlayerIndex = currentPlayerIndex; }
 
     public int getButtonsUnlocked() { return buttonsUnlocked; }
-    public void setButtonsUnlocked(int buttonsUnlocked) { this.buttonsUnlocked = buttonsUnlocked; }
+//    public void setButtonsUnlocked(int buttonsUnlocked) { this.buttonsUnlocked = buttonsUnlocked; }
+//
+//    public long getLastUpdateTimestamp() { return lastUpdateTimestamp; }
+//    public void setLastUpdateTimestamp(long lastUpdateTimestamp) { this.lastUpdateTimestamp = lastUpdateTimestamp; }
 
-    public long getLastUpdateTimestamp() { return lastUpdateTimestamp; }
-    public void setLastUpdateTimestamp(long lastUpdateTimestamp) { this.lastUpdateTimestamp = lastUpdateTimestamp; }
 }

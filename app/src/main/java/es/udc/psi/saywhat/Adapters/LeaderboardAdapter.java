@@ -1,6 +1,7 @@
 package es.udc.psi.saywhat.Adapters;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -14,10 +15,16 @@ import es.udc.psi.saywhat.user.User;
 public class LeaderboardAdapter extends RecyclerView.Adapter<LeaderboardAdapter.ViewHolder> {
 
     private final List<User> users;
+    private static boolean showScores = true;
 
     public LeaderboardAdapter(List<User> users) {
-        this.users = users;
+        this(users, true);
     }
+
+    public LeaderboardAdapter(List<User> users, boolean showScores) {
+        this.users = users;
+        this.showScores = showScores;
+    } // constructor for multiplayer
 
     @NonNull
     @Override
@@ -56,6 +63,15 @@ public class LeaderboardAdapter extends RecyclerView.Adapter<LeaderboardAdapter.
             binding.tvRank.setText(String.valueOf(position + 1));
             binding.tvName.setText(user.getName());
             binding.tvScoreVal.setText(String.valueOf(user.getHighScore()));
+
+            if (showScores) {
+                // Singleplayer - show the score
+                binding.tvScoreVal.setVisibility(View.VISIBLE);
+                binding.tvScoreVal.setText(String.valueOf(user.getHighScore()));
+            } else {
+                // Multiplayer - hide the score
+                binding.tvScoreVal.setVisibility(View.GONE);
+            }
         }
     }
 }

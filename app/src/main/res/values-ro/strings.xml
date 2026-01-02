@@ -181,5 +181,9 @@
     <string name="_6_buttons">6 butoane</string>
     <string name="_7_buttons">7 butoane</string>
     <string name="_8_buttons_extreme">8 butoane (Extrem)</string>
+    <string name="win">AI CÂȘTIGAT!</string>
+    <string name="lose">AI PIERDUT!</string>
+    <string name="replay">Încă odată</string>
+    <string name="return_main_menu">Înapoi la Meniul Principal</string>
 
 </resources>

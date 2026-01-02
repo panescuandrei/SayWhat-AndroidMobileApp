@@ -172,6 +172,11 @@
     <string name="score_leaderboard">Score</string>
     <string name="player_name_leaderboard">Player Name</string>
 
+    <string name="win">YOU WON!</string>
+    <string name="lose">YOU LOST!</string>
+    <string name="replay">Replay</string>
+    <string name="return_main_menu">Return to Main Menu</string>
+
     <!-- ========================= -->
     <!-- Non-translatable / UI Symbols -->
     <!-- ========================= -->
@@ -193,7 +198,6 @@
     <string name="_6_buttons">6 Buttons</string>
     <string name="_7_buttons">7 Buttons</string>
     <string name="_8_buttons_extreme">8 Buttons (Extreme)</string>
-
 
 
 </resources>

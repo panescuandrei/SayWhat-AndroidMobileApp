@@ -280,7 +280,9 @@ public class GameActivity extends AppCompatActivity {
         if (hasNavigated) return;
         hasNavigated = true;
 
-        startActivity(new Intent(this, LeaderboardActivity.class));
+        Intent intent = new Intent(this, GameOverActivity.class);
+        intent.putExtra("game_id", gameId);
+        startActivity(intent);
         finish();
     }
 
@@ -404,11 +406,11 @@ public class GameActivity extends AppCompatActivity {
         leaveHandled = true;
 
         int myIndex = activePlayers.indexOf(myUid);
-
         activePlayers.remove(myUid);
 
         Map<String, Object> updates = new java.util.HashMap<>();
         updates.put("players." + myUid + ".state", "ELIMINATED");
+        updates.put("players." + myUid + ".eliminationTime", System.currentTimeMillis());
         updates.put("turnOrder", activePlayers);
 
         if (activePlayers.size() <= 1) {

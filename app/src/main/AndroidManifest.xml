@@ -11,6 +11,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SayWhat">
         <activity
+            android:name=".Multiplayer.GameOverActivity"
+            android:exported="false" />
+        <activity
             android:name=".Singleplayer.LeaderboardActivity"
             android:exported="false" />
         <activity
