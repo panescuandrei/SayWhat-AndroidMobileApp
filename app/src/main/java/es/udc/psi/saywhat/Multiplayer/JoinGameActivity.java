@@ -70,8 +70,20 @@ public class JoinGameActivity extends AppCompatActivity {
                         Toast.makeText(this, R.string.network_error, Toast.LENGTH_SHORT).show();
                         return;
                     }
+
                     // If they're already in game, just go lobby
                     if(game.getPlayers()!=null && game.getPlayers().containsKey(localUserId)){
+                        Game.PlayerInfo existingInfo = game.getPlayers().get(localUserId);
+
+                        if(existingInfo != null && "ELIMINATED".equals(existingInfo.getState())) {
+                            Intent intent = new Intent(this, GameOverActivity.class);
+                            intent.putExtra("game_id", gameId);
+                            intent.putExtra("my_uid", localUserId);
+                            startActivity(intent);
+                            finish();
+                            return;
+                        }
+
                         Intent intent = new Intent(this, LobbyActivity.class);
                         intent.putExtra("game_id", gameId);
                         intent.putExtra("is_host", false);
@@ -82,6 +94,11 @@ public class JoinGameActivity extends AppCompatActivity {
 
                     if("PLAYING".equals(game.getStatus())){
                         Toast.makeText(this, R.string.failed_to_join, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    if("HOST_LEFT".equals(game.getStatus()) || "ENDED".equals(game.getStatus())) {
+                        Toast.makeText(this, "Game has ended", Toast.LENGTH_SHORT).show();
                         return;
                     }
 

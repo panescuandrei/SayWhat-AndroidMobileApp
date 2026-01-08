@@ -140,15 +140,22 @@ public class GameActivity extends AppCompatActivity {
         db.collection("games").document(gameId)
                 .get()
                 .addOnSuccessListener(snapshot -> {
+
+                    if(!snapshot.exists()) {
+                        finish();
+                        return;
+                    }
+
                     String hostId = snapshot.getString("hostId");
+
                     if (myUid.equals(hostId)) {
                         db.collection("games").document(gameId)
-                                .update("status", "ENDED");
+                                .update("status", "HOST_LEFT")
+                                .addOnCompleteListener(task -> finish());
                     } else {
-                        eliminateMyself();
+                        eliminateMyself(true);
                         finish();
                     }
-                    finish();
                 });
     }
 
@@ -179,12 +186,52 @@ public class GameActivity extends AppCompatActivity {
                     if (snapshot != null && snapshot.exists()) {
                         Game game = snapshot.toObject(Game.class);
                         if (game != null) {
+
+                            if("HOST_LEFT".equals(game.getStatus())) {
+                                if(!leaveHandled) {
+                                    showHostLeftDialog();
+                                }
+                                return;
+                            }
+
                             syncGameState(game);
                         }
                     }
                 });
     }
 
+    private void showHostLeftDialog() {
+        if (isFinishing() || isDestroyed()) return;
+
+        if (gameListener != null) {
+            gameListener.remove();
+            gameListener = null;
+        }
+
+        String myName = "Player";
+        if(playersMap != null && playersMap.containsKey(myUid)) {
+            Game.PlayerInfo info = playersMap.get(myUid);
+            if (info != null && info.getName() != null) {
+                myName = info.getName();
+            }
+        }
+        final String playerNameFinal = myName;
+
+        new AlertDialog.Builder(this)
+                .setTitle("Game Over")
+                .setMessage("The Host has left the match.")
+                .setPositiveButton("OK", (dialog, which) -> {
+                    // navigate to ThirdActivity (Join/Create screen)
+                    Intent intent = new Intent(GameActivity.this, ThirdActivity.class);
+                    intent.putExtra("player_name", playerNameFinal);
+                    // clear flags to avoid back stack issues
+                    intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                    finish();
+                })
+                .setCancelable(false)
+                .show();
+    }
     private void syncGameState(Game game) {
         this.sequence = new ArrayList<>();
 
@@ -398,9 +445,15 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void eliminateMyself() {
+        eliminateMyself(false);
+    }
 
-        if (leaveHandled) return;
+    private void eliminateMyself(boolean force) {
+
+        if (!force && leaveHandled) return;
+
         leaveHandled = true;
+        if (activePlayers == null) return;
 
         int myIndex = activePlayers.indexOf(myUid);
         activePlayers.remove(myUid);
