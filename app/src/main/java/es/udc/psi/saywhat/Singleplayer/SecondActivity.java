@@ -89,6 +89,7 @@ public class SecondActivity extends AppCompatActivity {
 
         binding.btnLeaderboard.setOnClickListener(v -> {
             Intent intent = new Intent(SecondActivity.this, LeaderboardActivity.class);
+            intent.putExtra("DIFFICULTY_KEY", String.valueOf(numberOfButtons));
             startActivity(intent);
 
         });
@@ -150,19 +151,19 @@ public class SecondActivity extends AppCompatActivity {
                 .build();
 
         soundPool = new SoundPool.Builder()
-                .setMaxStreams(8) // max 5 sounds at once
+                .setMaxStreams(9) // max 9 sounds at once
                 .setAudioAttributes(audioAttributes)
                 .build();
 
-        sound1 = soundPool.load(this, R.raw.b1, 1); // i
-        sound2 = soundPool.load(this, R.raw.b2, 1); // cant remember
-        sound3 = soundPool.load(this, R.raw.b3, 1); // the
-        sound4 = soundPool.load(this, R.raw.b4, 1); // colors
-        sound5 = soundPool.load(this, R.raw.b4, 1); //change to R.raw.b5 when ill have the mp3
-        sound6 = soundPool.load(this, R.raw.b4, 1); // same here (b6)
-        sound7 = soundPool.load(this, R.raw.b4, 1); // same here (b7)
-        sound8 = soundPool.load(this, R.raw.b4, 1); // same here (b8)
-        soundfail = soundPool.load(this, R.raw.duck, 1); //fail sound, temporarily the duck noise cuz none of us found one fitting
+        sound1 = soundPool.load(this, R.raw.b1, 1); //sounds for the buttons
+        sound2 = soundPool.load(this, R.raw.b2, 1);
+        sound3 = soundPool.load(this, R.raw.b3, 1);
+        sound4 = soundPool.load(this, R.raw.b4, 1);
+        sound5 = soundPool.load(this, R.raw.b5, 1);
+        sound6 = soundPool.load(this, R.raw.b6, 1);
+        sound7 = soundPool.load(this, R.raw.b7, 1);
+        sound8 = soundPool.load(this, R.raw.b8, 1);
+        soundfail = soundPool.load(this, R.raw.fail, 1); //fail sound
     }
 
     private void setupClickListeners() {
@@ -273,10 +274,6 @@ public class SecondActivity extends AppCompatActivity {
             if (soundPool != null) {
                 soundPool.play(soundfail, 1, 1, 0, 0, 1);
             }
-            //Toast.makeText(this, getText(R.string.noob), Toast.LENGTH_LONG).show();
-            //showTemporaryGameStatus(R.string.noob);
-            // restart the game after a delay
-            // gameHandler.postDelayed(this::startGame, 2000);
 
             setButtonsEnabled(false);
 
@@ -288,7 +285,7 @@ public class SecondActivity extends AppCompatActivity {
     }
 
     private void showGameOver() {
-        //disable the buttons so they cant be pressed behind the popup
+        //disable the buttons so they cant be pressed
         setButtonsEnabled(false);
 
         SharedPreferences prefs = getSharedPreferences(FourthActivity.PREFS_NAME, Context.MODE_PRIVATE);
@@ -301,7 +298,6 @@ public class SecondActivity extends AppCompatActivity {
         }
 
         //save highscore to firestore if the user is logged in
-
         String localUserId = prefs.getString("local_user_id", null);
 
         if (localUserId != null) {
@@ -313,7 +309,25 @@ public class SecondActivity extends AppCompatActivity {
                     User user = documentSnapshot.toObject(User.class);
 
                     if(user != null) {
-                        if(score > user.getHighScore()) {
+                        Map<String, Integer> scoresMap = user.getDifficultyScores();
+                        if (scoresMap == null) {
+                            scoresMap = new HashMap<>();
+                        }
+
+                        String difficultyKey = String.valueOf(numberOfButtons);
+
+                        int currentDiffHighScore = 0;
+                        if (scoresMap.containsKey(difficultyKey) && scoresMap.get(difficultyKey) != null) {
+                            currentDiffHighScore = scoresMap.get(difficultyKey);
+                        }
+
+                        if (score > currentDiffHighScore) {
+                            scoresMap.put(difficultyKey, score);// update the map locally
+                            userRef.update("difficultyScores", scoresMap);// update field in Firestore
+                        }
+
+                        // legacy 'highScore' field
+                        if (score > user.getHighScore()) {
                             userRef.update("highScore", score);
                         }
                     }
@@ -338,7 +352,6 @@ public class SecondActivity extends AppCompatActivity {
     }
 
     //method to light up the button and play its corresponding sound
-
     private void flashButtonAndPlaySound(int buttonId) {
 
         Button button = gameButtons.get(buttonId);
@@ -363,11 +376,6 @@ public class SecondActivity extends AppCompatActivity {
         //button light up
         button.setPressed(true);
         gameHandler.postDelayed(() -> button.setPressed(false), FLASH_DURATION);
-
-        //alternative
-        //button.setAlpha(0.5f);
-        //gameHandler.postDelayed(() -> button.setAlpha(1.0f), FLASH_DURATION)
-
     }
 
     private void setButtonsEnabled(boolean enabled) {
