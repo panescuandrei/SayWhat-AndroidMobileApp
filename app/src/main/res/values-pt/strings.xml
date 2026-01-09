@@ -67,12 +67,6 @@
     <string name="your_turn">A tua vez!</string>
     <string name="not_your_turn">Não é a tua vez!</string>
 
-    <string name="correct_sequence">Correto!</string>
-    <string name="wrong_button_text">❌ Botão errado!</string>
-    <string name="you_won_text">🎉 Ganhou!</string>
-    <string name="noob">Errado! Fim de jogo</string>
-
-    <string name="next_round">Próxima ronda!</string>
     <string name="round">Ronda 5</string>
     <string name="round1">Ronda </string>
 
@@ -136,36 +130,36 @@
     <!-- ========================= -->
     <!-- Multiplayer Game States -->
     <!-- ========================= -->
+    <string name="host_left">O Anfitrião saiu do jogo.</string>
+    <string name="game_over_">Fim de jogo</string>
     <string name="players_joined">Jogadores ligados: </string>
     <string name="game_players_count">Jogadores: %d</string>
     <string name="player_no">Jogadores restantes: 3 </string>
     <string name="player_turn">Jogador 2</string>
 
-    <string name="game_player_watch">Jogador %s\nObserva!</string>
-    <string name="game_player_playing">Jogador %s a jogar…</string>
+    <string name="players_remaining">"Jogadores restantes: "</string>
+    <string name="game_player_watch">Jogador\n%s\nObserva!</string>
+    <string name="game_player_playing">Jogador\n%s\na jogar…</string>
     <string name="game_new_button_unlocked">Um novo botão foi adicionado!</string>
-    <string name="game_player_eliminated">Jogador %s\nELIMINADO!</string>
-    <string name="game_player_wins">Jogador %s\nGANHA!</string>
-
-    <string name="eliminated">ELIMINADO</string>
-    <string name="host_left">Jogo terminado - O anfitrião saiu</string>
 
     <!-- ========================= -->
     <!-- Errors / Network -->
     <!-- ========================= -->
+    <string name="eliminated_player">Eliminado!</string>
     <string name="failed_to_join">Falha ao entrar</string>
     <string name="game_not_found">Partida não encontrada</string>
     <string name="network_error">Erro de rede</string>
     <string name="error_creating_game">Erro ao criar a partida</string>
     <string name="error_loading_game">Erro ao carregar a partida</string>
-    <string name="game_already_in_progress">A partida já está em curso!</string>
 
     <!-- ========================= -->
     <!-- Leaderboard -->
     <!-- ========================= -->
+    <string name="error_missing_game_data">Erro: Dados do jogo em falta</string>
+    <string name="error_loading_results">Erro ao carregar resultados</string>
+    <string name="failed_to_restart">Falhou ao reiniciar</string>
     <string name="failed_to_load_leaderboard">Falha ao carregar a classificação</string>
     <string name="top_50_players">TOP 50 JOGADORES</string>
-    <string name="numberrank">#</string>
     <string name="player_leaderboard">Jogador</string>
     <string name="score_leaderboard">Pontuação</string>
     <string name="player_name_leaderboard">Nome do jogador</string>
@@ -175,6 +169,20 @@
     <!-- ========================= -->
 
     <string name="button_count">BUTTON_COUNT</string>
+    <string name="_8_buttons">8 botões</string>
+    <string name="_8_buttons_extreme">8 botões (Extremo)</string>
     <string name="match_ended">Match Ended!</string>
+    <string name="win">GANHASTE!</string>
+    <string name="lose">PERDESTE!</string>
+    <string name="replay">Repetição</string>
+    <string name="return_main_menu">Voltar ao Menu Principal</string>
+    <string name="_4_buttons">4 botões</string>
+    <string name="_4_buttons_classic">4 botões (Clássico)</string>
+    <string name="_5_buttons">5 botões</string>
+    <string name="_6_buttons">6 botões</string>
+    <string name="_7_buttons">7 botões</string>
+    <string name="see_ranking">Ver Classificação</string>
+    <string name="lobby_closed_by_host">Átrio encerrado pelo anfitrião</string>
+    <string name="correct_sequence">Corrigir!</string>
 
 </resources>

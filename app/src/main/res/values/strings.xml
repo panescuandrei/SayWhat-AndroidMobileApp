@@ -68,14 +68,8 @@
     <string name="your_turn">Your Turn!</string>
     <string name="not_your_turn">Not your turn!</string>
 
-    <string name="correct_sequence">Correct!</string>
-    <string name="wrong_button_text">❌ Wrong button!</string>
-    <string name="you_won_text">🎉 You Won!</string>
-    <string name="noob">Wrong! Game Over</string>
-
-    <string name="next_round">Next round!</string>
     <string name="round">Round 5</string>
-    <string name="round1">Round </string>
+    <string name="round1">Round  </string>
 
     <string name="game_over">GAME OVER!</string>
     <string name="starting">Starting…</string>
@@ -95,6 +89,7 @@
     <!-- Singleplayer / Game mode -->
     <!-- ========================= -->
     <string name="select_difficulty_title">Select Difficulty</string>
+    <string name="correct_sequence">Correct!</string>
 
     <string-array name="difficulty_levels">
         <item>4 Buttons (Classic)</item>
@@ -125,14 +120,12 @@
     <!-- Leaving / Confirmations -->
     <!-- ========================= -->
     <string name="leaving_game_title">Leaving Game</string>
-    <string name="leaving_game_message">
-        Are you sure you want to leave the game? You\'ll lose all progress.
-    </string>
-
+    <string name="leaving_game_message">Are you sure you want to leave the game? You\'ll lose all progress.</string>
     <string name="leaving_lobby_title">Leaving Lobby</string>
-    <string name="leaving_lobby_message">
-        Are you sure you want to leave the lobby? You\'ll lose your spot.
-    </string>
+    <string name="leaving_lobby_message">Are you sure you want to leave the lobby? You\'ll lose your spot.</string>
+    <string name="lobby_closed_by_host">Lobby closed by Host</string>
+    <string name="host_left">The Host has left the match.</string>
+    <string name="game_over_">Game Over</string>
 
     <!-- ========================= -->
     <!-- Multiplayer Game States -->
@@ -142,15 +135,14 @@
     <string name="player_no">Players remaining: 3 </string>
     <string name="player_turn">Player 2</string>
 
-    <string name="game_player_watch">Player %s\nWatch!</string>
-    <string name="game_player_playing">Player %s playing…</string>
-    <string name="game_new_button_unlocked">A new button was added!</string>
-    <string name="game_player_eliminated">Player %s\nELIMINATED!</string>
-    <string name="eliminated_player">ELIMINATED!</string>
-    <string name="game_player_wins">Player %s\nWINS!</string>
+    <string name="match_ended">Match Ended!</string>
+    <string name="see_ranking">See Ranking</string>
 
-    <string name="eliminated">ELIMINATED</string>
-    <string name="host_left">Game Ended - Host Left</string>
+    <string name="players_remaining">"Players remaining: "</string>
+    <string name="game_player_watch">Player\n%s\nWatch!</string>
+    <string name="game_player_playing">Player\n%s\nplaying…</string>
+    <string name="game_new_button_unlocked">A new button was added!</string>
+    <string name="eliminated_player">ELIMINATED!</string>
 
     <!-- ========================= -->
     <!-- Errors / Network -->
@@ -160,14 +152,17 @@
     <string name="network_error">Network error</string>
     <string name="error_creating_game">Error creating game</string>
     <string name="error_loading_game">Error loading game</string>
-    <string name="game_already_in_progress">Game already in progress!</string>
+    <string name="error_missing_game_data">Error: Missing Game Data</string>
+    <string name="error_loading_results">Error loading results</string>
+    <string name="failed_to_restart">Failed to restart</string>
+
 
     <!-- ========================= -->
     <!-- Leaderboard -->
     <!-- ========================= -->
     <string name="failed_to_load_leaderboard">Failed to load leaderboard</string>
     <string name="top_50_players">TOP 50 PLAYERS</string>
-    <string name="numberrank">#</string>
+    <string name="numberrank" translatable="false">#</string>
     <string name="player_leaderboard">Player</string>
     <string name="score_leaderboard">Score</string>
     <string name="player_name_leaderboard">Player Name</string>
@@ -193,13 +188,12 @@
     <string name="_1" translatable="false">1</string>
     <string name="_scorevalue" translatable="false">100</string>
 
+    <string name="_4_buttons">4 Buttons</string>
     <string name="_4_buttons_classic">4 Buttons (Classic)</string>
     <string name="_5_buttons">5 Buttons</string>
     <string name="_6_buttons">6 Buttons</string>
     <string name="_7_buttons">7 Buttons</string>
+    <string name="_8_buttons">8 Buttons</string>
     <string name="_8_buttons_extreme">8 Buttons (Extreme)</string>
-    <string name="match_ended">Match Ended!</string>
-    <string name="see_ranking">See Ranking</string>
-
 
 </resources>

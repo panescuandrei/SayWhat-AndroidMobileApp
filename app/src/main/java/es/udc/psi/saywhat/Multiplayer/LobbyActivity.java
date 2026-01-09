@@ -42,6 +42,8 @@ public class LobbyActivity extends AppCompatActivity {
     private String gameId;
     private String myUid;
 
+    private static final String TAG = "LobbyActivity";
+
     private String DatabaseUid;
     private Game currentGame;
     private boolean isHost = false;
@@ -134,9 +136,6 @@ public class LobbyActivity extends AppCompatActivity {
             if(!snapshot.exists()) return null;
 
             String hostId = snapshot.getString("hostId");
-            //String status = snapshot.getString("status");
-
-
             boolean isThisHost = (hostId != null && hostId.equals(myUid));
 
             if(isThisHost){
@@ -206,7 +205,7 @@ public class LobbyActivity extends AppCompatActivity {
                         }
                     } else {
                         if(!isHost && !isMovingOutOfLobby && !isMovingToGame) {
-                            Toast.makeText(LobbyActivity.this, "Lobby closed by Host", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(LobbyActivity.this, R.string.lobby_closed_by_host, Toast.LENGTH_SHORT).show();
                             finish();
                         }
                     }
@@ -333,9 +332,9 @@ public class LobbyActivity extends AppCompatActivity {
 
            return null;
         }).addOnSuccessListener(v ->
-                android.util.Log.d("LobbyActivity", "reactivateIfRejoining: OK")
+                android.util.Log.d(TAG,"reactivateIfRejoining: OK")
         ).addOnFailureListener(e ->
-                android.util.Log.e("LobbyActivity", "reactivateIfRejoining: FAILED", e)
+                android.util.Log.e(TAG,"reactivateIfRejoining: FAILED", e)
         );
     }
 

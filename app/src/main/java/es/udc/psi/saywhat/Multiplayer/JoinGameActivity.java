@@ -53,7 +53,7 @@ public class JoinGameActivity extends AppCompatActivity {
         binding.btnJoin.setOnClickListener(v -> {
             String code = binding.etGameCode.getText().toString().toUpperCase().trim();
             if(code.isEmpty()) {
-                binding.etGameCode.setError("Enter code");
+                binding.etGameCode.setError(getString(R.string.enter_game_code));
                 return;
             }
             joinGame(code);
@@ -108,7 +108,7 @@ public class JoinGameActivity extends AppCompatActivity {
                     }
 
                     if("HOST_LEFT".equals(game.getStatus()) || "ENDED".equals(game.getStatus())) {
-                        Toast.makeText(this, "Game has ended", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.match_ended, Toast.LENGTH_SHORT).show();
                         return;
                     }
 

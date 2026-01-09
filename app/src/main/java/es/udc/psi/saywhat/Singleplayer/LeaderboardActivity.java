@@ -81,11 +81,11 @@ public class LeaderboardActivity extends AppCompatActivity {
 
     private void setupTabs() {
         // tabs for 4, 5, 6, 7, 8 buttons
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("4 Buttons").setTag("4"));
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("5 Buttons").setTag("5"));
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("6 Buttons").setTag("6"));
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("7 Buttons").setTag("7"));
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setText("8 Buttons").setTag("8"));
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText(R.string._4_buttons).setTag("4"));
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText(R.string._5_buttons).setTag("5"));
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText(R.string._6_buttons).setTag("6"));
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText(R.string._7_buttons).setTag("7"));
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText(R.string._8_buttons).setTag("8"));
 
         // loop through all tabs to find the one matching currentDifficulty
         for (int i = 0; i < binding.tabLayout.getTabCount(); i++) {

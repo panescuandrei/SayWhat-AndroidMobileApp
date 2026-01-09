@@ -67,12 +67,6 @@
     <string name="your_turn">Rândul tău!</string>
     <string name="not_your_turn">Nu este rândul tău!</string>
 
-    <string name="correct_sequence">Corect!</string>
-    <string name="wrong_button_text">❌ Buton greșit!</string>
-    <string name="you_won_text">🎉 Ai câștigat!</string>
-    <string name="noob">Greșit! Joc terminat</string>
-
-    <string name="next_round">Runda următoare!</string>
     <string name="round">Runda 5</string>
     <string name="round1">Runda </string>
 
@@ -136,20 +130,18 @@
     <!-- ========================= -->
     <!-- Multiplayer Game States -->
     <!-- ========================= -->
+    <string name="host_left">Gazda a părăsit meciul.</string>
+    <string name="game_over_">Joc terminat</string>
     <string name="players_joined">Jucători alăturați: </string>
     <string name="game_players_count">Jucători: %d</string>
     <string name="player_no">Jucători rămași: 3 </string>
     <string name="player_turn">Jucătorul 2</string>
 
-    <string name="game_player_watch">Jucătorul %s\nPrivește!</string>
-    <string name="game_player_playing">Jucătorul %s joacă…</string>
+    <string name="players_remaining">"Jucători rămași: "</string>
+    <string name="game_player_watch">Jucătorul %s Privește!</string>
+    <string name="game_player_playing">Jucătorul\n%s\njoacă…</string>
     <string name="game_new_button_unlocked">A fost adăugat un buton nou!</string>
-    <string name="game_player_eliminated">Jucătorul %s\nELIMINAT!</string>
     <string name="eliminated_player">ELIMINAT!</string>
-    <string name="game_player_wins">Jucătorul %s\nCÂȘTIGĂ!</string>
-
-    <string name="eliminated">ELIMINAT</string>
-    <string name="host_left">Joc încheiat - Gazda a părăsit</string>
 
     <!-- ========================= -->
     <!-- Errors / Network -->
@@ -159,14 +151,15 @@
     <string name="network_error">Eroare de rețea</string>
     <string name="error_creating_game">Eroare la crearea jocului</string>
     <string name="error_loading_game">Eroare la încărcarea jocului</string>
-    <string name="game_already_in_progress">Jocul este deja în desfășurare!</string>
 
     <!-- ========================= -->
     <!-- Leaderboard -->
     <!-- ========================= -->
+    <string name="error_missing_game_data">Eroare: Date de joc lipsă</string>
+    <string name="error_loading_results">Eroare la încărcarea rezultatelor</string>
+    <string name="failed_to_restart">Nu a reușit să repornească</string>
     <string name="failed_to_load_leaderboard">Nu s-a putut încărca clasamentul</string>
     <string name="top_50_players">TOP 50 JUCĂTORI</string>
-    <string name="numberrank">#</string>
     <string name="player_leaderboard">Jucător</string>
     <string name="score_leaderboard">Scor</string>
     <string name="player_name_leaderboard">Nume jucător</string>
@@ -176,15 +169,20 @@
     <!-- ========================= -->
 
     <string name="button_count">BUTTON_COUNT</string>
+    <string name="_4_buttons">4 butoane</string>
     <string name="_4_buttons_classic">4 butoane (Clasic)</string>
     <string name="_5_buttons">5 butoane</string>
     <string name="_6_buttons">6 butoane</string>
     <string name="_7_buttons">7 butoane</string>
+    <string name="_8_buttons">8 butoane</string>
     <string name="_8_buttons_extreme">8 butoane (Extrem)</string>
     <string name="win">AI CÂȘTIGAT!</string>
     <string name="lose">AI PIERDUT!</string>
     <string name="replay">Încă odată</string>
     <string name="return_main_menu">Înapoi la Meniul Principal</string>
     <string name="match_ended">Match Ended!</string>
+    <string name="see_ranking">Vezi Clasament</string>
+    <string name="lobby_closed_by_host">Lobby închis de gazdă</string>
+    <string name="correct_sequence">Corect!</string>
 
 </resources>

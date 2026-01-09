@@ -204,7 +204,6 @@ public class SecondActivity extends AppCompatActivity {
         score = 0; //reset score
         binding.tvScore.setText(getString(R.string.score_activity) + score);
         binding.layoutGameOver.setVisibility(View.GONE);
-        //Toast.makeText(this, getText(R.string.get_ready), Toast.LENGTH_SHORT).show();
         showTemporaryGameStatus(R.string.get_ready);
         gameHandler.postDelayed(this::nextRound, 1500); // a lil bit of delay
     }
@@ -219,7 +218,6 @@ public class SecondActivity extends AppCompatActivity {
 
         sequence.add(random.nextInt(numberOfButtons) + 1); //add a number up to numberOfButtons
 
-       // Toast.makeText(this, "Round " + currentRound, Toast.LENGTH_SHORT).show();
         showPermanentGameStatus(getString(R.string.round1) + currentRound);
 
         // start playing the sequence, beginning from the first item (index 0)
@@ -247,7 +245,6 @@ public class SecondActivity extends AppCompatActivity {
     private void startPlayerTurn() {
         isPlayerTurn = true;
         setButtonsEnabled(true); // now we enable the buttons, cuz its the players turn
-       // Toast.makeText(this, getText(R.string.your_turn), Toast.LENGTH_SHORT).show();
         showPermanentGameStatus(R.string.your_turn);
     }
 
@@ -263,7 +260,6 @@ public class SecondActivity extends AppCompatActivity {
 
                 score += 1;
                 binding.tvScore.setText(getString(R.string.score_activity) + score);
-                //Toast.makeText(this, getText(R.string.correct_sequence), Toast.LENGTH_SHORT).show();
                 showTemporaryGameStatus(R.string.correct_sequence);
                 //start next round
                 gameHandler.postDelayed(this::nextRound, 1000);

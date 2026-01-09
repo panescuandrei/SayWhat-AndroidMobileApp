@@ -46,7 +46,6 @@ public class FourthActivity extends AppCompatActivity {
 
     public static final String PREFS_NAME = "GameSettings";
     private static final String KEY_LOCAL_USER_ID = "local_user_id";
-//    public static final String KEY_MUSIC_VOLUME = "music_volume";
     public static final String KEY_SOUND_VOLUME = "sound_volume";
     public static final String KEY_LANGUAGE = "app_language";
     public static final String ACTION_SETTINGS_CHANGED = "es.udc.psi.saywhat.SETTINGS_CHANGED";
@@ -100,10 +99,6 @@ public class FourthActivity extends AppCompatActivity {
     }
 
     private void loadSettings() {
-//        int musicVolume = sharedPrefs.getInt(KEY_MUSIC_VOLUME, 80);
-//        binding.musicVolumeSlider.setProgress(musicVolume);
-//        binding.musicVolumeSlider.setEnabled(true);
-
         int soundVolume = sharedPrefs.getInt(KEY_SOUND_VOLUME, 100);
         binding.soundVolumeSlider.setProgress(soundVolume);
         binding.soundVolumeSlider.setEnabled(true);
@@ -171,21 +166,6 @@ public class FourthActivity extends AppCompatActivity {
 
     private void setupListeners() {
         SharedPreferences.Editor editor = sharedPrefs.edit();
-
-//        binding.musicVolumeSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-//            @Override
-//            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-//                if (fromUser) {
-//                    editor.putInt(KEY_MUSIC_VOLUME, progress);
-//                    editor.apply();
-//                    sendSettingsChangeBroadcast();
-//                }
-//            }
-//            @Override
-//            public void onStartTrackingTouch(SeekBar seekBar) {}
-//            @Override
-//            public void onStopTrackingTouch(SeekBar seekBar) {}
-//        });
 
         binding.soundVolumeSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override

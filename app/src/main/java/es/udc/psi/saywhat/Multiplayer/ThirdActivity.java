@@ -100,7 +100,7 @@ public class ThirdActivity extends AppCompatActivity {
     }
 
     private void checkPendingGame() {
-        SharedPreferences prefs = getSharedPreferences("SayWhatPrefs", Context.MODE_PRIVATE);
+        SharedPreferences prefs = getSharedPreferences(FourthActivity.PREFS_NAME, Context.MODE_PRIVATE);
         String pendingGameId = prefs.getString("pending_game_id", null);
 
         if (pendingGameId == null) return;

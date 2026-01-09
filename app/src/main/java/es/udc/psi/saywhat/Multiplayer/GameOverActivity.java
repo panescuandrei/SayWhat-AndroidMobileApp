@@ -23,6 +23,7 @@ import java.util.Map;
 import es.udc.psi.saywhat.Adapters.LeaderboardAdapter;
 import es.udc.psi.saywhat.FourthActivity;
 import es.udc.psi.saywhat.MainActivity;
+import es.udc.psi.saywhat.R;
 import es.udc.psi.saywhat.databinding.ActivityGameOverBinding;
 import es.udc.psi.saywhat.game.Game;
 import es.udc.psi.saywhat.user.User;
@@ -51,7 +52,7 @@ public class GameOverActivity extends AppCompatActivity {
         myUid = prefs.getString("local_user_id", null);
 
         if (gameId == null || myUid == null) {
-            Toast.makeText(this, "Error: Missing Game Data", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.error_missing_game_data, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -112,7 +113,7 @@ public class GameOverActivity extends AppCompatActivity {
                     }
                 })
                 .addOnFailureListener(e ->
-                        Toast.makeText(this, "Error loading results", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, R.string.error_loading_results, Toast.LENGTH_SHORT).show()
                 );
     }
 
@@ -143,7 +144,7 @@ public class GameOverActivity extends AppCompatActivity {
 
                     db.collection("games").document(gameId).update(updates)
                             .addOnFailureListener(e -> {
-                                Toast.makeText(this, "Failed to restart", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(this, R.string.failed_to_restart, Toast.LENGTH_SHORT).show();
                                 binding.btnReplay.setEnabled(true);
                             });
                 });

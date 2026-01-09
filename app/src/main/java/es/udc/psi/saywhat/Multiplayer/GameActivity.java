@@ -256,8 +256,8 @@ public class GameActivity extends AppCompatActivity {
         final String playerNameFinal = myName;
 
         new AlertDialog.Builder(this)
-                .setTitle("Game Over")
-                .setMessage("The Host has left the match.")
+                .setTitle(R.string.game_over_)
+                .setMessage(R.string.host_left)
                 .setPositiveButton("OK", (dialog, which) -> {
                     // navigate to ThirdActivity (Join/Create screen)
                     Intent intent = new Intent(GameActivity.this, ThirdActivity.class);
@@ -305,13 +305,13 @@ public class GameActivity extends AppCompatActivity {
                 }
             }
 
-            binding.tvPlayerCount.setText(eliminatedName + " Eliminated!");
+            binding.tvPlayerCount.setText(eliminatedName + getString(R.string.eliminated_player));
             isShowingEliminationMessage = true;
 
             // Revert back after 2 seconds
             new Handler().postDelayed(() -> {
                 if (!isFinishing() && !isDestroyed()) {
-                    binding.tvPlayerCount.setText("Players remaining: " + activePlayers.size());
+                    binding.tvPlayerCount.setText(getString(R.string.players_remaining) + activePlayers.size());
                     isShowingEliminationMessage = false;
                 }
             }, 2000);
@@ -319,7 +319,7 @@ public class GameActivity extends AppCompatActivity {
         }
         else {
             if (!isShowingEliminationMessage) {
-                binding.tvPlayerCount.setText("Players remaining: " + activePlayers.size());
+                binding.tvPlayerCount.setText(getString(R.string.players_remaining) + activePlayers.size());
             }
         }
         previousActivePlayers = new ArrayList<>(activePlayers);
@@ -560,16 +560,14 @@ public class GameActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
-        // ---------------- FIXED LOGIC ----------------
-        // We save the pending ID here because onPause() runs BEFORE the next activity's onResume().
+
         if (gameId != null && status != null && !status.equals("ENDED") && !status.equals("HOST_LEFT")) {
-            getSharedPreferences("SayWhatPrefs", Context.MODE_PRIVATE)
+            getSharedPreferences(FourthActivity.PREFS_NAME, Context.MODE_PRIVATE)
                     .edit()
                     .putString("pending_game_id", gameId)
                     .apply();
         } else {
-            // If the game ended normally, we ensure it's removed.
-            getSharedPreferences("SayWhatPrefs", Context.MODE_PRIVATE)
+            getSharedPreferences(FourthActivity.PREFS_NAME, Context.MODE_PRIVATE)
                     .edit()
                     .remove("pending_game_id")
                     .apply();

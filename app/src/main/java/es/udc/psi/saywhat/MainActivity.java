@@ -390,16 +390,6 @@ public class MainActivity extends AppCompatActivity {
         dialog.show();
     }
 
-//    private class SettingsBroadcastReceiver extends BroadcastReceiver {
-//        @Override
-//        public void onReceive(Context context, Intent intent) {
-//            if (intent.getAction() != null && intent.getAction().equals(FourthActivity.ACTION_SETTINGS_CHANGED)) {
-//                applyVolumeSettings();
-//            }
-//        }
-//    }
-
-
     private void animateButton(android.view.View view, Runnable action) {
 
         view.animate()
