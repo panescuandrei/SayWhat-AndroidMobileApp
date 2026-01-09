@@ -176,5 +176,6 @@
     <!-- ========================= -->
 
     <string name="button_count">BUTTON_COUNT</string>
+    <string name="match_ended">Match Ended!</string>
 
 </resources>

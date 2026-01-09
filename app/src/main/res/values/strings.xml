@@ -198,6 +198,8 @@
     <string name="_6_buttons">6 Buttons</string>
     <string name="_7_buttons">7 Buttons</string>
     <string name="_8_buttons_extreme">8 Buttons (Extreme)</string>
+    <string name="match_ended">Match Ended!</string>
+    <string name="see_ranking">See Ranking</string>
 
 
 </resources>

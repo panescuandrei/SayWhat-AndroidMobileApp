@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -60,16 +61,32 @@ public class GameOverActivity extends AppCompatActivity {
         checkIfHostAndLoadResults();
         listenForGameRestart();
 
-        binding.btnReturn.setOnClickListener(v -> {
-            Intent intent = new Intent(this, MainActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
-            finish();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                handleExit();
+            }
         });
 
+        binding.btnReturn.setOnClickListener(v -> handleExit());
         binding.btnReplay.setOnClickListener(v -> resetGameToLobby());
     }
-
+    private void handleExit() {
+        if (isHost && gameId != null) {
+            // host leaves -> delete the game room so code is invalid
+            db.collection("games").document(gameId).delete()
+                    .addOnCompleteListener(task -> returnToMain());
+        } else {
+            // guest leaves -> just exit
+            returnToMain();
+        }
+    }
+    private void returnToMain() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        finish();
+    }
     private void setupRecyclerView() {
         binding.rvLeaderboard.setLayoutManager(new LinearLayoutManager(this));
 

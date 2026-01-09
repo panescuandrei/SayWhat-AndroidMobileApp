@@ -1,6 +1,9 @@
 package es.udc.psi.saywhat.Multiplayer;
 
+import android.content.Context;
 import android.content.Intent;
+import android.media.AudioAttributes;
+import android.media.SoundPool;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.View;
@@ -56,6 +59,10 @@ public class GameActivity extends AppCompatActivity {
     private List<String> previousActivePlayers = null;
     private boolean isShowingEliminationMessage = false;
 
+    private SoundPool soundPool;
+    private int sound1, sound2, sound3, sound4, sound5, sound6, sound7, sound8, soundFail;
+    private float soundVolume = 1.0f;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -68,6 +75,9 @@ public class GameActivity extends AppCompatActivity {
 
         android.content.SharedPreferences prefs = getSharedPreferences(FourthActivity.PREFS_NAME, android.content.Context.MODE_PRIVATE);
         myUid = prefs.getString("local_user_id", null);
+
+        int volProgress = prefs.getInt(FourthActivity.KEY_SOUND_VOLUME, 100);
+        soundVolume = volProgress / 100f;
 
         if (gameId == null) {
             Toast.makeText(this, "Error: missing game_id", Toast.LENGTH_LONG).show();
@@ -83,6 +93,8 @@ public class GameActivity extends AppCompatActivity {
         binding.tvPlayerTurn.setVisibility(View.GONE);
         binding.tvPlayerCount.setText("");
 
+        setupSoundPool();
+
         initViews();
 
         listenForGameUpdates();
@@ -96,6 +108,28 @@ public class GameActivity extends AppCompatActivity {
                         showLeaveConfirmationDialog();
                     }
                 });
+    }
+
+    private void setupSoundPool() {
+        AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+
+        soundPool = new SoundPool.Builder()
+                .setMaxStreams(9) // max 9 sounds at once
+                .setAudioAttributes(audioAttributes)
+                .build();
+
+        sound1 = soundPool.load(this, R.raw.b1, 1);
+        sound2 = soundPool.load(this, R.raw.b2, 1);
+        sound3 = soundPool.load(this, R.raw.b3, 1);
+        sound4 = soundPool.load(this, R.raw.b4, 1);
+        sound5 = soundPool.load(this, R.raw.b5, 1);
+        sound6 = soundPool.load(this, R.raw.b6, 1);
+        sound7 = soundPool.load(this, R.raw.b7, 1);
+        sound8 = soundPool.load(this, R.raw.b8, 1);
+        soundFail = soundPool.load(this, R.raw.fail, 1);
     }
 
     public void showLeaveConfirmationDialog(){
@@ -150,7 +184,7 @@ public class GameActivity extends AppCompatActivity {
 
                     if (myUid.equals(hostId)) {
                         db.collection("games").document(gameId)
-                                .update("status", "HOST_LEFT")
+                                .delete()
                                 .addOnCompleteListener(task -> finish());
                     } else {
                         eliminateMyself(true);
@@ -195,6 +229,10 @@ public class GameActivity extends AppCompatActivity {
                             }
 
                             syncGameState(game);
+                        }
+                    } else {
+                        if (!leaveHandled && !isFinishing()) {
+                            showHostLeftDialog();
                         }
                     }
                 });
@@ -384,6 +422,23 @@ public class GameActivity extends AppCompatActivity {
     private void flashButton(int index, long flashMs) {
         Button btn = gameButtons[index];
         btn.setAlpha(0.5f);
+
+        int soundId = 0;
+        switch (index) {
+            case 0: soundId = sound1; break;
+            case 1: soundId = sound2; break;
+            case 2: soundId = sound3; break;
+            case 3: soundId = sound4; break;
+            case 4: soundId = sound5; break;
+            case 5: soundId = sound6; break;
+            case 6: soundId = sound7; break;
+            case 7: soundId = sound8; break;
+        }
+
+        if (soundId != 0 && soundPool != null) {
+            soundPool.play(soundId, soundVolume, soundVolume, 0, 0, 1);
+        }
+
         handler.postDelayed(() -> btn.setAlpha(1.0f), flashMs);
     }
 
@@ -411,6 +466,10 @@ public class GameActivity extends AppCompatActivity {
         isUserTurn = false;
 
         if (!success) {
+            if (soundFail != 0 && soundPool != null) {
+                soundPool.play(soundFail, soundVolume, soundVolume, 0, 0, 1);
+            }
+
             eliminateMyself();
             return;
         }
@@ -496,6 +555,41 @@ public class GameActivity extends AppCompatActivity {
         }
 
         db.collection("games").document(gameId).update(updates);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // ---------------- FIXED LOGIC ----------------
+        // We save the pending ID here because onPause() runs BEFORE the next activity's onResume().
+        if (gameId != null && status != null && !status.equals("ENDED") && !status.equals("HOST_LEFT")) {
+            getSharedPreferences("SayWhatPrefs", Context.MODE_PRIVATE)
+                    .edit()
+                    .putString("pending_game_id", gameId)
+                    .apply();
+        } else {
+            // If the game ended normally, we ensure it's removed.
+            getSharedPreferences("SayWhatPrefs", Context.MODE_PRIVATE)
+                    .edit()
+                    .remove("pending_game_id")
+                    .apply();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+
+        super.onDestroy();
+
+        if (soundPool != null) {
+            soundPool.release();
+            soundPool = null;
+        }
+
+        if (gameListener != null) {
+            gameListener.remove();
+            gameListener = null;
+        }
     }
 
     @Override

@@ -37,7 +37,10 @@ public class MainActivity extends AppCompatActivity {
 
     private String currentLanguageCode;
 
-
+    private static final String KEY_GUEST_ID = "stored_guest_id";
+    private static final String KEY_GUEST_NAME = "stored_guest_name";
+    private static final String KEY_GUEST_EXPIRY = "guest_expiry_time";
+    private static final long GUEST_SESSION_DURATION = 10 * 60 * 1000;
 
     @Override
     protected void onResume() {
@@ -283,6 +286,18 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
 
+                String storedGuestId = sharedPrefs.getString(KEY_GUEST_ID, null);
+                long expiryTime = sharedPrefs.getLong(KEY_GUEST_EXPIRY, 0);
+
+                // if the current local_user_id matches the Guest ID and time hasnt run out
+                if (localUserId.equals(storedGuestId) && System.currentTimeMillis() < expiryTime) {
+                    // valid guest, go directly to multiplayer without popup
+                    String guestName = sharedPrefs.getString(KEY_GUEST_NAME, "Guest");
+                    goToMultiplayer(guestName);
+                    return;
+                }
+
+
                 FirebaseFirestore db = FirebaseFirestore.getInstance();
                 db.collection("users")
                         .document(localUserId)
@@ -339,15 +354,32 @@ public class MainActivity extends AppCompatActivity {
 
         //Guest
         builder.setNegativeButton(R.string.play_as_guest, (dialog, which) -> {
-            String newId = java.util.UUID.randomUUID().toString();
 
-            getSharedPreferences("GameSettings", MODE_PRIVATE)
-                    .edit()
-                    .putString("local_user_id", newId)
+            String guestId;
+            String guestName;
+            long currentTime = System.currentTimeMillis();
+            long expiryTime = sharedPrefs.getLong(KEY_GUEST_EXPIRY, 0);
+            String storedId = sharedPrefs.getString(KEY_GUEST_ID, null);
+
+            if (storedId != null && currentTime < expiryTime) {
+                // REUSE EXISTING GUEST
+                guestId = storedId;
+                guestName = sharedPrefs.getString(KEY_GUEST_NAME, "Guest");
+            } else {
+                guestId = java.util.UUID.randomUUID().toString();
+                int randomNum = new Random().nextInt(9999);
+                guestName = "Guest_" + randomNum;
+
+                sharedPrefs.edit()
+                        .putString(KEY_GUEST_ID, guestId)
+                        .putString(KEY_GUEST_NAME, guestName)
+                        .putLong(KEY_GUEST_EXPIRY, currentTime + GUEST_SESSION_DURATION)
+                        .apply();
+            }
+            sharedPrefs.edit()
+                    .putString("local_user_id", guestId)
                     .apply();
 
-            int randomNum = new Random().nextInt(9999);
-            String guestName = "Guest_" + randomNum;
             goToMultiplayer(guestName);
         });
 

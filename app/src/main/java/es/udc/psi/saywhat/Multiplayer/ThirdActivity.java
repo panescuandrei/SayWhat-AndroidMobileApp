@@ -1,9 +1,15 @@
 package es.udc.psi.saywhat.Multiplayer;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -15,18 +21,26 @@ import androidx.core.view.WindowInsetsCompat;
 import java.util.Random;
 
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
 
 import es.udc.psi.saywhat.FourthActivity;
 import es.udc.psi.saywhat.R;
 import es.udc.psi.saywhat.databinding.ActivityThirdBinding;
+import es.udc.psi.saywhat.databinding.LayoutNotificationBarBinding;
 import es.udc.psi.saywhat.game.Game;
 
 public class ThirdActivity extends AppCompatActivity {
 
     private ActivityThirdBinding binding;
+    private LayoutNotificationBarBinding notificationBinding;
     private FirebaseFirestore db;
     private String localUserId;
     private String playerName;
+
+    private ListenerRegistration pendingGameListener;
+
+    private Handler notificationHandler = new Handler(Looper.getMainLooper());
+    private Runnable hideNotificationRunnable;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,6 +50,7 @@ public class ThirdActivity extends AppCompatActivity {
         binding = ActivityThirdBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        notificationBinding = binding.notificationOverlay;
         db = FirebaseFirestore.getInstance();
 
         playerName = getIntent().getStringExtra("player_name");
@@ -63,6 +78,95 @@ public class ThirdActivity extends AppCompatActivity {
             intent.putExtra("player_name", playerName);
             startActivity(intent);
         });
+
+        hideNotificationRunnable = this::hideNotificationWithAnimation;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        checkPendingGame();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (pendingGameListener != null) {
+            pendingGameListener.remove();
+            pendingGameListener = null;
+        }
+
+        notificationHandler.removeCallbacks(hideNotificationRunnable);
+    }
+
+    private void checkPendingGame() {
+        SharedPreferences prefs = getSharedPreferences("SayWhatPrefs", Context.MODE_PRIVATE);
+        String pendingGameId = prefs.getString("pending_game_id", null);
+
+        if (pendingGameId == null) return;
+        if (pendingGameListener != null) return;
+
+        pendingGameListener = db.collection("games").document(pendingGameId)
+                .addSnapshotListener((snapshot, e) -> {
+                    if (e != null || snapshot == null || !snapshot.exists()) return;
+
+                    String status = snapshot.getString("status");
+
+                    if ("ENDED".equals(status)) {
+                        showGameEndedNotification(pendingGameId);
+
+                        prefs.edit().remove("pending_game_id").apply();
+                        if (pendingGameListener != null) {
+                            pendingGameListener.remove();
+                            pendingGameListener = null;
+                        }
+                    }
+                });
+    }
+
+    private void showGameEndedNotification(String gameId) {
+
+        notificationHandler.removeCallbacks(hideNotificationRunnable);
+        // Use notificationBinding to access views without findViewById
+        notificationBinding.btnNotifSeeRanking.setOnClickListener(v -> {
+
+            notificationHandler.removeCallbacks(hideNotificationRunnable);
+
+            Intent intent = new Intent(ThirdActivity.this, GameOverActivity.class);
+            intent.putExtra("game_id", gameId);
+            startActivity(intent);
+
+            notificationBinding.getRoot().setVisibility(View.GONE);
+        });
+
+        notificationBinding.btnNotifClose.setOnClickListener(v -> {
+            notificationHandler.removeCallbacks(hideNotificationRunnable);
+            hideNotificationWithAnimation();
+        });
+
+        // Show and Animate
+        notificationBinding.getRoot().setVisibility(View.VISIBLE);
+        notificationBinding.getRoot().setTranslationY(-500f);
+        ObjectAnimator.ofFloat(notificationBinding.getRoot(), "translationY", 0f)
+                .setDuration(500)
+                .start();
+
+        notificationHandler.postDelayed(hideNotificationRunnable, 4000);
+    }
+
+    private void hideNotificationWithAnimation() {
+        // Slide Up Animation
+        ObjectAnimator animator = ObjectAnimator.ofFloat(notificationBinding.getRoot(), "translationY", -200f);
+        animator.setDuration(500);
+        animator.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                super.onAnimationEnd(animation);
+                // actually hide the view after animation finishes
+                notificationBinding.getRoot().setVisibility(View.GONE);
+            }
+        });
+        animator.start();
     }
 
     private void createMatch() {

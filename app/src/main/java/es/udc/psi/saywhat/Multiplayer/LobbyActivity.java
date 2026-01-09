@@ -21,6 +21,7 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.FieldValue;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -133,18 +134,13 @@ public class LobbyActivity extends AppCompatActivity {
             if(!snapshot.exists()) return null;
 
             String hostId = snapshot.getString("hostId");
-            String status = snapshot.getString("status");
+            //String status = snapshot.getString("status");
 
-            if("ENDED".equals(status)) return null;
 
             boolean isThisHost = (hostId != null && hostId.equals(myUid));
 
             if(isThisHost){
-                transaction.update(reference,
-                        "status", "ENDED",
-                        "endedAt", com.google.firebase.firestore.FieldValue.serverTimestamp()
-                );
-
+                transaction.delete(reference);
                 return null;
             }
 
@@ -164,6 +160,7 @@ public class LobbyActivity extends AppCompatActivity {
                 updates.put("currentTurnUid", next);
             }
 
+            String status = snapshot.getString("status");
             if("PLAYING".equals(status) && turnOrder.size() <= 1){
                 updates.put("status", "ENDED");
                 updates.put("endedAt", com.google.firebase.firestore.FieldValue.serverTimestamp()
@@ -206,6 +203,11 @@ public class LobbyActivity extends AppCompatActivity {
                             if (!isHost && "PLAYING".equals(game.getStatus())) {
                                 navigateToGame();
                             }
+                        }
+                    } else {
+                        if(!isHost && !isMovingOutOfLobby && !isMovingToGame) {
+                            Toast.makeText(LobbyActivity.this, "Lobby closed by Host", Toast.LENGTH_SHORT).show();
+                            finish();
                         }
                     }
                 });

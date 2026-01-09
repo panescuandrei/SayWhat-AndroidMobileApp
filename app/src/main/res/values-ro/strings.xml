@@ -185,5 +185,6 @@
     <string name="lose">AI PIERDUT!</string>
     <string name="replay">Încă odată</string>
     <string name="return_main_menu">Înapoi la Meniul Principal</string>
+    <string name="match_ended">Match Ended!</string>
 
 </resources>
